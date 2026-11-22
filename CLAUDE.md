@@ -18,9 +18,7 @@ Status: front-end prototype with mock data. The backend (GitHub analysis, LLM vi
 ## Architecture
 
 - `App.tsx` switches between `Landing` (repo URL input) and `WheelScene` (`Sorcerer` behind `SpellCircle`, plus a teaser card and stat strip). `Embers` is a full-page canvas behind everything.
-- All wheel math goes through **`src/wheelApi.ts`**, a single re-export. Right now it points at `src/wheel-placeholder/useWheelAngle.ts`, a temporary stand-in.
-  - **`src/wheel/` is reserved for Kiro.** Kiro writes `angleToWedge.ts` and `useWheelAngle.ts` there from its spec, with fast-check property tests. Don't hand-write those files.
-  - Once Kiro's version exists, repoint `wheelApi.ts` to it and delete `wheel-placeholder/`.
+- All wheel math goes through **`src/wheelApi.ts`**, a single re-export of Kiro's code in **`src/wheel/`** (from the `wheel-angle` spec). **`src/wheel/` is Kiro-owned:** don't hand-edit it. Send failures back to Kiro instead.
 - The contract: `angleToWedge(dx, dy, radius, { wedges, deadZoneRatio }) → { angleDeg, wedgeIndex | null }`.
   - 0° is straight up and angles increase clockwise. Wedge 0 is centered at the top. Inside `radius * deadZoneRatio` the result is null.
   - `useWheelAngle(ref, opts?) → { angleDeg | null, wedgeIndex | null, distance }`. Defaults are 6 wedges and a 0.25 dead zone.
