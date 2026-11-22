@@ -1,0 +1,77 @@
+.scene {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 24px clamp(16px, 4vw, 56px) 32px;
+}
+.scene__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.scene__repo { margin: 0 0 8px; font-family: var(--serif); font-size: clamp(24px, 3vw, 34px); line-height: 1.1; overflow-wrap: anywhere; }
+.scene__stats { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0; font-size: 13px; }
+.scene__stats div { display: flex; gap: 8px; }
+.scene__stats dt { color: var(--muted); }
+.scene__stats dd { margin: 0; color: var(--green); }
+.scene__back {
+  background: transparent;
+  border: 1px solid var(--green-deep);
+  border-radius: 2px;
+  padding: 8px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.scene__back:hover { border-color: var(--green); }
+
+.scene__main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: center;
+  gap: 32px;
+  padding-top: 12px;
+}
+.stage {
+  position: relative;
+  justify-self: center;
+  width: min(78vh, 100%, 680px);
+  aspect-ratio: 1;
+  touch-action: manipulation;
+}
+
+.teaser {
+  padding: 20px;
+  min-height: 190px;
+  background: rgba(4, 12, 8, 0.82);
+  border: 1px solid var(--green-deep);
+  border-left: 3px solid var(--green);
+}
+.teaser h2 { margin: 0 0 10px; font-family: var(--serif); font-weight: 400; font-size: 28px; }
+.teaser p { margin: 0 0 10px; font-size: 14px; color: var(--text); }
+.teaser .teaser__hint { color: var(--muted); font-size: 12px; margin: 0; }
+
+.vision {
+  position: fixed; inset: 0; z-index: 20;
+  display: grid; place-items: center; padding: 16px;
+  background: rgba(2, 5, 3, 0.8);
+}
+.vision__panel {
+  width: min(520px, 100%);
+  padding: 28px;
+  background: #07110c;
+  border: 1px solid var(--green);
+  box-shadow: 0 0 60px rgba(60, 255, 143, 0.2);
+}
+.vision__panel h2 { margin: 0 0 8px; font-family: var(--serif); font-weight: 400; font-size: 38px; }
+.vision__lede { margin: 0 0 16px; color: var(--muted); }
+.vision__panel ol { margin: 0 0 16px; padding-left: 22px; }
+.vision__panel li { margin-bottom: 6px; }
+.vision__note { font-size: 12px; color: var(--muted); }
+.vision__panel button {
+  background: var(--green); color: #03130a; border: 0; border-radius: 2px;
+  padding: 10px 18px; font-weight: 500; cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .scene__main { grid-template-columns: minmax(0, 1fr); }
+  .stage { width: min(94vw, 100%); }
+  .teaser { min-height: 0; }
+  .scene__stats { flex-direction: column; }
+}

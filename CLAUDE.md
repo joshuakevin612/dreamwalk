@@ -1,0 +1,51 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Dreamwalk: a Kiroween 2026 hackathon entry (Devpost, Resurrection category). The user pastes a dead GitHub repo URL, and an original robed sorcerer floats behind a green SVG spell circle with 6 wedges (Revive, Modernize, Rewrite, Salvage, Reincarnate, Bury). His head snaps toward the hovered wedge, and clicking a wedge shows an LLM-generated "vision" (resurrection plan), which can be exported as markdown.
+
+Status: front-end prototype with mock data. The backend (GitHub analysis, LLM visions) and export are not built yet.
+
+## Commands
+
+- `npm run dev`: Vite dev server on port 5173. Also in `.claude/launch.json` as `dreamwalk` for the preview pane.
+- `npm run build`: `tsc --noEmit` then `vite build`. Use it as the type check.
+- `npm test`: Vitest single run. For one file: `npx vitest run src/wheel/angleToWedge.test.ts`. For one test: add `-t "<name>"`.
+- Kiro CLI is not on PATH. Call it as `& "$env:LOCALAPPDATA\Kiro-Cli\kiro-cli.exe" ...` (v3.5.0; `chat`, `agent`, `powers`, `mcp`, `crew`). The user must run `kiro-cli login` themselves.
+
+## Architecture
+
+- `App.tsx` switches between `Landing` (repo URL input) and `WheelScene` (`Sorcerer` behind `SpellCircle`, plus a teaser card and stat strip). `Embers` is a full-page canvas behind everything.
+- All wheel math goes through **`src/wheelApi.ts`**, a single re-export. Right now it points at `src/wheel-placeholder/useWheelAngle.ts`, a temporary stand-in.
+  - **`src/wheel/` is reserved for Kiro.** Kiro writes `angleToWedge.ts` and `useWheelAngle.ts` there from its spec, with fast-check property tests. Don't hand-write those files.
+  - Once Kiro's version exists, repoint `wheelApi.ts` to it and delete `wheel-placeholder/`.
+- The contract: `angleToWedge(dx, dy, radius, { wedges, deadZoneRatio }) → { angleDeg, wedgeIndex | null }`.
+  - 0° is straight up and angles increase clockwise. Wedge 0 is centered at the top. Inside `radius * deadZoneRatio` the result is null.
+  - `useWheelAngle(ref, opts?) → { angleDeg | null, wedgeIndex | null, distance }`. Defaults are 6 wedges and a 0.25 dead zone.
+- The Sorcerer maps `angleDeg` to 8 head poses plus a front idle pose, with a ~70ms `steps()` snap. Reduced motion is handled through `usePrefersReducedMotion`.
+- `src/mock/visions.ts` holds per-wedge mock teasers and steps until the backend exists.
+- Planned backend: Vercel serverless functions in `/api`, with keys only on the server. Env var names are in `.env.example`: `ANTHROPIC_API_KEY`, `GITHUB_TOKEN`, `ANTHROPIC_MODEL_VISION`, `ANTHROPIC_MODEL_TEASER`.
+  - Keep the deterministic heuristics (days dead, death score) separate from the LLM narrative.
+  - Kiro owns `src/analysis/deathScore.ts` if that optional spec is done.
+
+## Who does what (hackathon honesty)
+
+- **Kiro does real work:** steering docs, the wheel-angle and death-score specs with property-based tests, hooks and MCP. Claude builds everything else.
+- **Don't fake Kiro artifacts:** never hand-write files under `.kiro/` or log entries to look like Kiro made them. The write-up (`KIRO_LOG.md`) must truthfully state what Claude did, including running Kiro CLI.
+- **`.kiro/` stays committed:** it must be at the repo root and never in `.gitignore`. That is a disqualification rule.
+- `KIRO_PLAYBOOK.md` is the user's beginner guide for the Kiro steps.
+
+## Design rules
+
+- **Colors:** near-black background, spell green `#3CFF8F` and deep green `#0B6B3A`. Gold only for sparse sparks, and no other bright colors.
+- **Fonts:** IM Fell English for headings, JetBrains Mono for data.
+- **Motion:** only the circle, embers and sorcerer animate.
+- **Reduced motion:** honor `prefers-reduced-motion`.
+- **Mobile:** tap-to-select below 768px, with no horizontal scroll.
+- **IP:** the sorcerer is original. Never write franchise, movie or character names anywhere: code, copy, README or video. Devpost bans third-party trademarks.
+
+## Working preferences
+
+The user is a beginner. Explain steps plainly, and ask before big design or stack changes. Act as an advisor: delegate implementation to Sonnet/Haiku subagents where capable and keep token use low.

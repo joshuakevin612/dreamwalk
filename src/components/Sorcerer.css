@@ -1,0 +1,50 @@
+.sorc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 78%;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+
+.sorc__float { animation: bob 6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-14px); } }
+.sorc__under { fill: var(--green); opacity: 0.18; }
+
+.robe { fill: url(#so-robe); stroke: var(--green-deep); stroke-width: 2; }
+.fold { fill: none; stroke: var(--green-deep); stroke-width: 1.5; stroke-opacity: 0.7; }
+.sleeve { fill: none; stroke: #0c1f15; stroke-width: 38; stroke-linecap: round; }
+.collar { fill: #07110c; stroke: var(--green); stroke-width: 1.6; stroke-opacity: 0.7; stroke-linejoin: round; }
+.hood { fill: #0a1811; stroke: var(--green-deep); stroke-width: 2.5; stroke-linejoin: round; }
+.hood-rim { fill: none; stroke: var(--green); stroke-opacity: 0.35; stroke-width: 1.5; }
+.face { fill: #010302; }
+.eye { fill: var(--green); filter: drop-shadow(0 0 4px var(--green)); }
+.mouth { fill: var(--green-deep); animation: chant 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.mouth-rune { fill: none; stroke: var(--green); stroke-width: 1.5; stroke-linecap: round; animation: chant-rune 3.4s ease-in-out infinite; }
+@keyframes chant { 40%, 60% { transform: scaleY(2.2); fill: #3cff8f; } }
+@keyframes chant-rune { 0%, 100% { opacity: 0.1; } 50% { opacity: 1; } }
+
+.hand-glow { animation: hand 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes hand { 50% { transform: scale(1.25); opacity: 0.75; } }
+.spark-rune { fill: none; stroke: var(--green); stroke-width: 1.5; stroke-linecap: round; animation: rise 2.8s ease-out infinite; }
+.spark-rune.r2 { animation-delay: -0.9s; stroke: var(--gold); }
+.spark-rune.r3 { animation-delay: -1.8s; }
+@keyframes rise { from { transform: translateY(4px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-14px); opacity: 0; } }
+
+/* The head snap: a fast, slightly overshooting jump, not a pan. Pivot sits at the neck. */
+.sorc__head, .sorc__layer {
+  transform-box: view-box;
+  transform-origin: 200px 200px;
+  transition: transform 70ms steps(3, end);
+}
+
+/* Mobile: drop fine detail, keep the head turn. */
+@media (max-width: 767px) {
+  .sorc { width: 92%; }
+  .sorc__detail, .fold { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sorc__float, .mouth, .mouth-rune, .hand-glow, .spark-rune { animation: none; }
+  .sorc__head, .sorc__layer { transition: none; }
+}
