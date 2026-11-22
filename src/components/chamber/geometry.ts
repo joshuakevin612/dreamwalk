@@ -50,3 +50,19 @@ export function computeGeo(w: number, h: number): Geo {
     project: (X, Z) => ({ x: w / 2 + (X * f) / Z, y: hy + f / Z, s: f / Z / d }),
   }
 }
+
+/** The flat floor circle of world radius R around the sorcerer, as a screen ellipse. */
+export function floorEllipse(geo: Geo, R: number): { x: number; y: number; rx: number; ry: number } {
+  const near = geo.project(0, Math.max(0.7, geo.zc - R))
+  const far = geo.project(0, geo.zc + R)
+  return { x: geo.cx, y: (near.y + far.y) / 2, rx: (R * geo.f) / geo.zc, ry: Math.max(4, (near.y - far.y) / 2) }
+}
+
+/** The warm doorway in the back wall (matches the arch painted by RoomCanvas). */
+export function doorway(geo: Geo): { x: number; y: number; r: number; top: number; bottom: number } {
+  const Zw = 14
+  const yb = geo.hy + geo.f / Zw
+  const yt = geo.h * 0.02
+  const r = geo.w * 0.27 * 0.4
+  return { x: geo.cx, y: yb - (yb - yt) * 0.28, r, top: yb - (yb - yt) * 0.5 - r, bottom: yb }
+}

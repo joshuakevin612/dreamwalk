@@ -124,6 +124,18 @@ function paintRoom(ctx: CanvasRenderingContext2D, w: number, h: number, geo: Geo
     groove([project(r0 * Math.cos(t), zc + r0 * Math.sin(t)), project(ringR * 1.32 * Math.cos(t), zc + ringR * 1.32 * Math.sin(t))], 1.3 * sc)
   }
 
+  // rubble and wax crumbs scattered around the ring
+  for (let i = 0; i < 320; i++) {
+    const t = rnd() * Math.PI * 2
+    const R = ringR * (0.55 + rnd() * 0.95)
+    const q = project(R * Math.cos(t), zc + R * Math.sin(t))
+    const sz = (1 + rnd() * 3.2) * q.s
+    ctx.fillStyle = rnd() < 0.6 ? `rgba(20,10,8,${0.4 + rnd() * 0.4})` : `rgba(150,70,40,${0.18 + rnd() * 0.25})`
+    ctx.beginPath()
+    ctx.ellipse(q.x, q.y, sz * 1.6, sz * 0.7, rnd() * 0.6, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
   // ---------------------------------------------------------- side walls
   const zLo = Math.max(2, ((Xw * f) / cx) * 0.85)
   for (const side of [-1, 1]) {
@@ -135,7 +147,7 @@ function paintRoom(ctx: CanvasRenderingContext2D, w: number, h: number, geo: Geo
     ctx.lineTo(cx + (side * Xw * f) / zLo, wallY(Hc, zLo))
     ctx.closePath()
     ctx.clip()
-    ctx.fillStyle = '#17110f'
+    ctx.fillStyle = '#2e1a15'
     ctx.fillRect(0, 0, w, h)
     const rows = 11
     for (let r = 0; r < rows; r++) {
@@ -166,7 +178,7 @@ function paintRoom(ctx: CanvasRenderingContext2D, w: number, h: number, geo: Geo
   }
 
   // ------------------------------------------------------------- ceiling
-  ctx.fillStyle = '#050304'
+  ctx.fillStyle = '#160a0a'
   ctx.beginPath()
   ctx.moveTo(0, 0)
   ctx.lineTo(w, 0)
@@ -181,7 +193,7 @@ function paintRoom(ctx: CanvasRenderingContext2D, w: number, h: number, geo: Geo
     const th = (0.3 * f) / Z
     const xa = cx - (Xw * f) / Z
     const xb = cx + (Xw * f) / Z
-    ctx.fillStyle = '#1d1512'
+    ctx.fillStyle = '#2a1613'
     ctx.fillRect(xa, y, xb - xa, th)
     ctx.fillStyle = 'rgba(255,200,140,0.12)'
     ctx.fillRect(xa, y + th, xb - xa, 1.2)
@@ -192,7 +204,7 @@ function paintRoom(ctx: CanvasRenderingContext2D, w: number, h: number, geo: Geo
   ctx.beginPath()
   ctx.rect(left, yt, right - left, yb - yt)
   ctx.clip()
-  ctx.fillStyle = '#17110f'
+  ctx.fillStyle = '#2e1a15'
   ctx.fillRect(left, yt, right - left, yb - yt)
   const courses = 9
   const ch = (yb - yt) / courses
@@ -247,26 +259,53 @@ function paintRoom(ctx: CanvasRenderingContext2D, w: number, h: number, geo: Geo
   ctx.restore()
   for (let n = 0; n < 5; n++) {
     const s = 1 - n * 0.085
+    const k = n / 4
     ctx.save()
     ctx.translate(cx, hy)
     ctx.scale(s, s)
     ctx.translate(-cx, -hy)
     archPath(0)
     const g = ctx.createLinearGradient(0, yA - halfA, 0, yb)
-    g.addColorStop(0, `rgba(${4 + n * 3},2,4,1)`)
-    g.addColorStop(1, `rgba(${18 + n * 5},6,9,1)`)
+    g.addColorStop(0, `rgba(${34 + k * 50},${10 + k * 16},8,1)`)
+    g.addColorStop(1, `rgba(${120 + k * 100},${44 + k * 44},${14 + k * 8},1)`)
     ctx.fillStyle = g
     ctx.fill()
-    ctx.strokeStyle = 'rgba(255,190,130,0.1)'
-    ctx.lineWidth = 1.2
+    ctx.strokeStyle = 'rgba(255,170,100,0.22)'
+    ctx.lineWidth = 1.4
     ctx.stroke()
+    if (n === 4) {
+      // a lattice screen glowing in the innermost frame
+      ctx.clip()
+      const warm = ctx.createRadialGradient(cx, yb - halfA * 0.9, 0, cx, yb - halfA * 0.9, halfA * 1.4)
+      warm.addColorStop(0, 'rgba(255,190,100,0.95)')
+      warm.addColorStop(0.5, 'rgba(230,110,40,0.6)')
+      warm.addColorStop(1, 'rgba(140,50,20,0)')
+      ctx.fillStyle = warm
+      ctx.fillRect(cx - halfA, yA - halfA, halfA * 2, yb - yA + halfA)
+      ctx.strokeStyle = 'rgba(40,12,6,0.55)'
+      ctx.lineWidth = 1.5
+      const step = halfA * 0.2
+      for (let i = -5; i <= 5; i++) {
+        ctx.beginPath()
+        ctx.moveTo(cx + i * step, yA - halfA)
+        ctx.lineTo(cx + i * step, yb)
+        ctx.stroke()
+      }
+      for (let y = yA - halfA; y < yb; y += step) {
+        ctx.beginPath()
+        ctx.moveTo(cx - halfA, y)
+        ctx.lineTo(cx + halfA, y)
+        ctx.stroke()
+      }
+      ctx.strokeStyle = 'rgba(30,10,5,0.8)'
+      ctx.lineWidth = 3
+      ctx.beginPath()
+      ctx.moveTo(cx, yA - halfA)
+      ctx.lineTo(cx, yb)
+      ctx.stroke()
+    }
     ctx.restore()
   }
-  const haze = ctx.createRadialGradient(cx, yb - 6, 0, cx, yb - 6, halfA * 1.1)
-  haze.addColorStop(0, 'rgba(139,26,26,0.55)')
-  haze.addColorStop(1, 'rgba(90,15,20,0)')
-  ctx.fillStyle = haze
-  ctx.fillRect(cx - halfA, yA - halfA, halfA * 2, yb - yA + halfA)
 
   // banners
   for (const side of [-1, 1]) {
@@ -330,6 +369,21 @@ function paintRoom(ctx: CanvasRenderingContext2D, w: number, h: number, geo: Geo
       ctx.fillStyle = pat
       ctx.fillRect(p.x - hw, top, hw * 2, bot - top)
       ctx.globalAlpha = 1
+    }
+    // carved bands: rows of small recessed blocks climbing the shaft
+    const bands = 7
+    for (let r = 0; r < bands; r++) {
+      const by = top + hw * 0.9 + ((bot - top - hw * 2.4) * (r + 0.5)) / bands
+      const bh = Math.max(2, hw * 0.34)
+      ctx.fillStyle = 'rgba(0,0,0,0.38)'
+      ctx.fillRect(p.x - hw, by - bh * 0.6, hw * 2, 1.4)
+      for (let i = -2; i <= 2; i++) {
+        if ((i + r) % 2 === 0) continue
+        ctx.fillStyle = 'rgba(0,0,0,0.42)'
+        ctx.fillRect(p.x + i * hw * 0.3 - hw * 0.11, by - bh * 0.4, hw * 0.22, bh)
+        ctx.fillStyle = 'rgba(255,190,120,0.1)'
+        ctx.fillRect(p.x + i * hw * 0.3 - hw * 0.11, by + bh * 0.58, hw * 0.22, 1)
+      }
     }
     const cap = (y: number, hgt: number, grow: number, col: string) => {
       ctx.fillStyle = col

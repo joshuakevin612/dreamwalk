@@ -12,9 +12,11 @@ interface Props {
   onBack: () => void
   /** Reports where the sorcerer should be looking; he lives in the shared chamber behind this UI. */
   onPose: (pose: number) => void
+  /** Called when a wedge is clicked, so the chamber can flare. */
+  onFlare?: () => void
 }
 
-export default function WheelScene({ repo, onBack, onPose }: Props) {
+export default function WheelScene({ repo, onBack, onPose, onFlare }: Props) {
   const stageRef = useRef<HTMLDivElement>(null)
   const { angleDeg, wedgeIndex } = useWheelAngle(stageRef as RefObject<HTMLElement>)
   const [keyIndex, setKeyIndex] = useState<number | null>(null)
@@ -60,7 +62,10 @@ export default function WheelScene({ repo, onBack, onPose }: Props) {
       </header>
 
       <div className="stage par-circle" ref={stageRef}>
-        <SpellCircle active={active} onSelect={setSelected} onKeyActive={setKeyIndex} />
+        <SpellCircle active={active} onSelect={(i) => {
+          setSelected(i)
+          onFlare?.()
+        }} onKeyActive={setKeyIndex} />
       </div>
 
       <aside className="teaser" aria-live="polite">

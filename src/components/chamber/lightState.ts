@@ -45,3 +45,41 @@ export function onLightChange(cb: () => void): () => void {
     listeners.delete(cb)
   }
 }
+
+// ---------------------------------------------------------------------------
+// The spell circle's own light. App says how strongly it should burn (0 dormant,
+// ~0.45 idle, 1 while a wedge is hovered); the value here eases toward that, and a
+// click adds a short flare on top.
+// ---------------------------------------------------------------------------
+let circleTarget = 0
+let circleCur = 0
+let circleT = -1
+let circleFlareAt = -1e9
+
+export function setCircleTarget(target: number): void {
+  circleTarget = target
+  listeners.forEach((l) => l())
+}
+
+export function flareCircle(now: number): void {
+  if (!still) circleFlareAt = now
+}
+
+/** Eased circle energy, roughly 0..2. Safe to call from several canvases per frame. */
+export function getCircle(now: number): number {
+  if (still) {
+    circleCur = circleTarget
+    return circleTarget
+  }
+  if (circleT < 0) circleT = now
+  const dt = Math.max(0, Math.min(0.25, now - circleT))
+  if (dt > 0) {
+    const rate = circleTarget > circleCur ? 5 : 2.2
+    circleCur += (circleTarget - circleCur) * (1 - Math.exp(-dt * rate))
+    circleT = now
+  }
+  const fd = now - circleFlareAt
+  const flare = fd < 0 || fd > 3 ? 0 : (fd < 0.15 ? fd / 0.15 : Math.exp(-(fd - 0.15) * 2.2)) * 0.9
+  const breathe = 1 + 0.1 * Math.sin(now * 0.9) + 0.04 * Math.sin(now * 2.3)
+  return circleCur * breathe + flare * Math.min(1, circleTarget + 0.4)
+}

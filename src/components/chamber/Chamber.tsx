@@ -4,10 +4,12 @@ import Embers from '../Embers'
 import Sorcerer from '../Sorcerer'
 import CandleLayer from './CandleLayer'
 import Fog from './Fog'
+import GlowCanvas from './GlowCanvas'
 import Grain from './Grain'
 import LightCanvas from './LightCanvas'
+import OrbCanvas from './OrbCanvas'
 import RoomCanvas from './RoomCanvas'
-import { setAwake } from './lightState'
+import { flareCircle, setAwake, setCircleTarget } from './lightState'
 import './Chamber.css'
 
 interface Props {
@@ -15,18 +17,30 @@ interface Props {
   awake: boolean
   /** Head pose from poseFromAngle. */
   pose: number
+  /** How hard the spell circle burns: 0 dormant, ~0.45 idle, 1 while a wedge is hovered. */
+  circleEnergy?: number
+  /** Bump this number to flare the circle (a wedge was clicked). */
+  flare?: number
 }
 
 /**
  * The one shared scene: stone chamber, candle ring, sorcerer, mist, embers and the
  * post-processing overlays. Landing and wheel UI are drawn on top of it.
  */
-export default function Chamber({ awake, pose }: Props) {
+export default function Chamber({ awake, pose, circleEnergy = 0, flare = 0 }: Props) {
   const reduced = usePrefersReducedMotion()
 
   useEffect(() => {
     setAwake(awake, performance.now() / 1000, reduced)
   }, [awake, reduced])
+
+  useEffect(() => {
+    setCircleTarget(awake ? circleEnergy : 0)
+  }, [awake, circleEnergy])
+
+  useEffect(() => {
+    if (flare > 0) flareCircle(performance.now() / 1000)
+  }, [flare])
 
   // Mouse parallax: layers read --px / --py (-1..1) and shift by different amounts.
   useEffect(() => {
@@ -58,6 +72,7 @@ export default function Chamber({ awake, pose }: Props) {
     <div className={`chamber${awake ? ' chamber--awake' : ''}`}>
       <RoomCanvas />
       <LightCanvas />
+      <OrbCanvas />
       <CandleLayer layer="back" />
       <Fog layer="back" />
       <div className="chamber__figure par-figure">
@@ -66,6 +81,7 @@ export default function Chamber({ awake, pose }: Props) {
       </div>
       <CandleLayer layer="front" />
       <Fog layer="front" />
+      <GlowCanvas />
       <Embers />
       <div className="chamber__warmth" aria-hidden="true" />
       <div className="chamber__vignette" aria-hidden="true" />

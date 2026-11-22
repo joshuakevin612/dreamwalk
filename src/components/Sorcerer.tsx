@@ -265,7 +265,7 @@ function Body() {
           <ellipse cx="112" cy="420" rx="62" ry="22" fill="url(#sx-lowlight)" opacity="0.75" />
           <ellipse cx="288" cy="420" rx="62" ry="22" fill="url(#sx-lowlight)" opacity="0.75" />
         </g>
-        <g fill="none" stroke="rgba(255,179,71,0.32)" strokeWidth="1.3" strokeLinecap="round" filter="url(#sx-soft)">
+        <g fill="none" stroke="rgba(255,179,71,0.6)" strokeWidth="2" strokeLinecap="round" filter="url(#sx-soft)">
           <path d="M60 428 C74 404 104 396 136 402" />
           <path d="M340 428 C326 404 296 396 264 402" />
         </g>
@@ -274,8 +274,8 @@ function Body() {
         <circle cx="207" cy="268" r="0.9" fill="#c8d4dc" opacity="0.5" />
 
         {/* rim light: amber climbing from the candles, a faint green kiss from the circle above */}
-        <path d={CLOAK} fill="none" stroke="url(#sx-rim-amber)" strokeWidth="2" filter="url(#sx-soft)" />
-        <path d={CLOAK} fill="none" stroke="url(#sx-rim-green)" strokeWidth="3" filter="url(#sx-blur3)" opacity="0.35" />
+        <path d={CLOAK} fill="none" stroke="url(#sx-rim-amber)" strokeWidth="3.6" filter="url(#sx-soft)" />
+        <path d={CLOAK} fill="none" stroke="url(#sx-rim-green)" strokeWidth="5" filter="url(#sx-blur3)" opacity="0.8" />
       </g>
     </svg>
   )

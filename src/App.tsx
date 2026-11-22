@@ -13,6 +13,7 @@ export default function App() {
   const [repo, setRepo] = useState<string | null>(null)
   const [phase, setPhase] = useState<Phase>('landing')
   const [pose, setPose] = useState(FRONT_POSE)
+  const [flare, setFlare] = useState(0)
 
   useEffect(() => {
     if (phase !== 'entering') return
@@ -24,7 +25,12 @@ export default function App() {
 
   return (
     <>
-      <Chamber awake={awake} pose={awake ? pose : FRONT_POSE} />
+      <Chamber
+        awake={awake}
+        pose={awake ? pose : FRONT_POSE}
+        circleEnergy={!awake ? 0 : pose !== FRONT_POSE ? 1 : 0.45}
+        flare={flare}
+      />
       <main className="app">
         {phase !== 'wheel' && (
           <Landing
@@ -39,6 +45,7 @@ export default function App() {
           <WheelScene
             repo={repo}
             onPose={setPose}
+            onFlare={() => setFlare((n) => n + 1)}
             onBack={() => {
               setRepo(null)
               setPhase('landing')
