@@ -1,37 +1,32 @@
 :root {
-  --bg: #040605;
+  --bg: #030203;
   --green: #3cff8f;
   --green-deep: #0b6b3a;
-  --gold: #e8b95a;
-  --text: #e6f5ec;
-  --muted: #8fb09d;
+  --amber: #ffb347;
+  --amber-halo: #c8641e;
+  --blood: #5a0f14;
+  --blood-bright: #8b1a1a;
+  --bone: #e4d8c4;
+  --ash: #8a7d6e;
+  --text: var(--bone);
+  --muted: var(--ash);
   --serif: 'IM Fell English', 'Palatino Linotype', Georgia, serif;
   --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; }
+html, body, #root { margin: 0; height: 100%; }
 body {
-  background: radial-gradient(ellipse 70% 60% at 50% 45%, #0a1a12 0%, var(--bg) 70%), var(--bg);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--mono);
   font-size: 15px;
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
-/* vignette and film grain: static, never animated */
-body::before {
-  content: '';
-  position: fixed; inset: 0; z-index: 50; pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.85) 100%);
-}
-body::after {
-  content: '';
-  position: fixed; inset: 0; z-index: 51; pointer-events: none;
-  opacity: 0.09; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.app { position: relative; z-index: 1; min-height: 100vh; }
+/* The chamber (src/components/chamber) is fixed behind everything; UI overlays sit on top. */
+.app { position: relative; z-index: 5; height: 100%; }
 button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+::selection { background: rgba(60, 255, 143, 0.28); }

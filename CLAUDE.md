@@ -17,7 +17,7 @@ Status: front-end prototype with mock data. The backend (GitHub analysis, LLM vi
 
 ## Architecture
 
-- `App.tsx` switches between `Landing` (repo URL input) and `WheelScene` (`Sorcerer` behind `SpellCircle`, plus a teaser card and stat strip). `Embers` is a full-page canvas behind everything.
+- `App.tsx` keeps one persistent `chamber/Chamber` scene (room, candle ring, `Sorcerer`, fog, grain, `Embers`) and overlays `Landing` or `WheelScene` on it. State goes landing, then entering (the wake-up transition), then wheel. `WheelScene` reports the sorcerer's pose upward through `onPose`.
 - All wheel math goes through **`src/wheelApi.ts`**, a single re-export of Kiro's code in **`src/wheel/`** (from the `wheel-angle` spec). **`src/wheel/` is Kiro-owned:** don't hand-edit it. Send failures back to Kiro instead.
 - The contract: `angleToWedge(dx, dy, radius, { wedges, deadZoneRatio }) → { angleDeg, wedgeIndex | null }`.
   - 0° is straight up and angles increase clockwise. Wedge 0 is centered at the top. Inside `radius * deadZoneRatio` the result is null.
@@ -37,9 +37,10 @@ Status: front-end prototype with mock data. The backend (GitHub analysis, LLM vi
 
 ## Design rules
 
-- **Colors:** near-black background, spell green `#3CFF8F` and deep green `#0B6B3A`. Gold only for sparse sparks, and no other bright colors.
+- **Colors:** near-black and stone greys, candle amber `#FFB347`/`#C8641E`, dried-blood crimson `#5A0F14`/`#8B1A1A`. Spell green `#3CFF8F` and deep green `#0B6B3A` are the only unnatural light: the circle, the eyes and the palm fire. No other bright colors.
+- **Look:** a cinematic, dark-fantasy game scene, not an app. The sorcerer is mostly shadow, defined by rim light, with small intense green eyes. Panels look like a grimoire or game HUD: thin rules, no filled buttons.
 - **Fonts:** IM Fell English for headings, JetBrains Mono for data.
-- **Motion:** only the circle, embers and sorcerer animate.
+- **Motion:** only the scene animates (circle, sorcerer, candles, fog, embers, grain, parallax). UI text and panels stay still.
 - **Reduced motion:** honor `prefers-reduced-motion`.
 - **Mobile:** tap-to-select below 768px, with no horizontal scroll.
 - **IP:** the sorcerer is original. Never write franchise, movie or character names anywhere: code, copy, README or video. Devpost bans third-party trademarks.

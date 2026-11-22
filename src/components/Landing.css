@@ -1,78 +1,134 @@
+/* The landing is an inscription over the dormant chamber: no fills, only rules and lettering. */
 .landing {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  padding: 48px clamp(20px, 8vw, 120px);
-  position: relative;
-  overflow: hidden;
-}
-.landing__rings {
   position: absolute;
-  right: -14vmin;
-  top: 50%;
-  width: 96vmin;
-  height: 96vmin;
-  transform: translateY(-50%);
-  fill: none;
-  stroke: var(--green);
-  stroke-opacity: 0.16;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
+  transition: opacity 0.8s ease, transform 0.8s ease;
 }
-.landing__body { position: relative; max-width: 640px; }
+.landing > * { pointer-events: auto; }
+.landing--leaving { opacity: 0; transform: scale(1.02); pointer-events: none; }
+.landing--leaving > * { pointer-events: none; }
+
+.landing__head {
+  position: absolute;
+  top: max(26px, 4.5vh);
+  left: 50%;
+  width: min(640px, calc(100vw - 40px));
+  transform: translateX(-50%);
+  text-align: center;
+}
+.landing__eyebrow {
+  margin: 0 0 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--amber-halo);
+}
 .landing__title {
   margin: 0;
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(64px, 14vw, 168px);
-  line-height: 0.9;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  text-shadow: 0 0 40px rgba(60, 255, 143, 0.35);
+  font-size: clamp(46px, 8vw, 104px);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: rgba(228, 216, 196, 0.88);
+  /* carved: a lit lower lip and a dark upper edge */
+  text-shadow: 0 1px 0 rgba(255, 190, 120, 0.28), 0 -1px 0 rgba(0, 0, 0, 0.95), 0 0 44px rgba(139, 26, 26, 0.55), 0 8px 30px rgba(0, 0, 0, 0.8);
 }
 .landing__tagline {
-  margin: 28px 0 44px;
-  max-width: 46ch;
+  margin: 14px auto 0;
+  max-width: 44ch;
   font-family: var(--serif);
-  font-size: clamp(19px, 2.4vw, 24px);
-  line-height: 1.5;
-  color: var(--muted);
+  font-style: italic;
+  font-size: clamp(14px, 1.5vw, 18px);
+  line-height: 1.55;
+  color: rgba(200, 184, 160, 0.82);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+}
+
+.landing__form {
+  position: absolute;
+  bottom: max(18px, 3.5vh);
+  left: 50%;
+  width: min(580px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  padding: 22px 26px 18px;
+  background: radial-gradient(ellipse at 50% 55%, rgba(2, 1, 2, 0.82), rgba(2, 1, 2, 0) 72%);
 }
 .landing__label {
   display: block;
-  margin-bottom: 10px;
+  margin-bottom: 4px;
   font-family: var(--serif);
-  font-size: 20px;
-  color: var(--green);
+  font-size: 19px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(228, 216, 196, 0.9);
 }
-.landing__row { display: flex; gap: 12px; flex-wrap: wrap; }
+.landing__row {
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid rgba(255, 179, 71, 0.14);
+  border-bottom: 1px solid rgba(255, 179, 71, 0.42);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.landing__row:focus-within {
+  border-bottom-color: var(--green);
+  box-shadow: 0 14px 24px -16px rgba(60, 255, 143, 0.6);
+}
 .landing__row input {
-  flex: 1 1 280px;
+  flex: 1 1 auto;
   min-width: 0;
-  padding: 14px 16px;
-  background: rgba(4, 12, 8, 0.8);
-  border: 1px solid var(--green-deep);
-  border-radius: 2px;
-  color: var(--text);
-  font-size: 16px;
-}
-.landing__row input::placeholder { color: #5f8171; }
-.landing__row input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 1px var(--green), 0 0 24px rgba(60, 255, 143, 0.25); }
-.landing__row input[aria-invalid='true'] { border-color: #ff6b5e; box-shadow: 0 0 0 1px #ff6b5e; }
-.landing__row button {
-  padding: 14px 24px;
-  background: var(--green);
-  color: #03130a;
+  min-height: 48px;
+  padding: 0 4px;
+  background: transparent;
   border: 0;
-  border-radius: 2px;
-  font-weight: 500;
-  cursor: pointer;
+  border-radius: 0;
+  color: var(--bone);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  caret-color: var(--green);
 }
-.landing__row button:hover { background: #7dffb8; }
+.landing__row input::placeholder { color: rgba(138, 125, 110, 0.7); letter-spacing: 0.1em; }
+.landing__row input:focus { outline: none; }
+.landing__row input[aria-invalid='true'] { color: #e6a398; }
+.landing__row button {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 4px 0 18px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--amber);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s, text-shadow 0.2s;
+}
+.landing__row button:hover:not(:disabled) { color: #ffd9a0; text-shadow: 0 0 14px rgba(255, 179, 71, 0.7); }
+.landing__row button:disabled, .landing__row input:disabled { opacity: 0.5; cursor: default; }
 .landing__error {
-  margin: 12px 0 0;
-  padding: 10px 14px;
-  border-left: 3px solid #ff6b5e;
-  background: rgba(255, 107, 94, 0.1);
-  color: #ffb4ab;
-  font-size: 14px;
+  margin: 10px 0 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--blood-bright);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #e6a398;
+}
+
+@media (max-width: 767px) {
+  .landing__eyebrow { display: none; }
+  .landing__head { top: max(14px, 2.5vh); }
+  .landing__title { font-size: 42px; }
+  .landing__tagline { font-size: 13.5px; margin-top: 8px; }
+  .landing__form { padding: 14px 16px 10px; }
+  .landing__label { font-size: 16px; }
+  .landing__row button { padding-left: 10px; letter-spacing: 0.18em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing { transition: none; }
 }
