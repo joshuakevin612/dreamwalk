@@ -13,6 +13,13 @@ Fill in an entry after every Kiro session (3 lines is enough). At the end, copy 
 - **What happened:**
 - **What I changed or learned:**
 
+### Entry: 2026-11-22 (run by Claude through Kiro CLI)
+- **Date:** 2026-11-22
+- **What I asked Kiro:** Claude ran Kiro CLI v3.5.0 headless (`kiro-cli chat --no-interactive`), with the prompts from KIRO_PLAYBOOK.md sections 3 and 4. Kiro could read and write files but not run shell commands, so Claude ran the tests and sent the results back to Kiro.
+- **Which feature:** steering (6 docs), spec mode (`--mode spec`) for the wheel-angle spec, property-based tests with fast-check.
+- **What happened:** Kiro wrote `.kiro/steering/*.md`, then `.kiro/specs/wheel-angle/` (requirements, design, tasks), `src/wheel/angleToWedge.ts`, `useWheelAngle.ts`, and the tests. The first test run failed because fast-check v4 rejects `fc.float` bounds that are not 32-bit floats. Kiro got the error (`--resume`) and switched to `fc.double`. All 7 tests then passed (5 properties plus 2 example tests).
+- **What I changed or learned:** Claude pointed `src/wheelApi.ts` at Kiro's code and deleted the placeholder. Claude did not edit Kiro's files.
+
 ---
 
 ## Judges' questions

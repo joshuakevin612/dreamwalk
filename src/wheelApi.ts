@@ -1,2 +1,3 @@
-// Single swap point: point these exports at '../wheel/...' once Kiro's implementation lands.
-export { useWheelAngle, angleToWedge } from './wheel-placeholder/useWheelAngle'
+// Single swap point for wheel math. Implementation is Kiro's spec output in src/wheel/.
+export { angleToWedge } from './wheel/angleToWedge'
+export { useWheelAngle } from './wheel/useWheelAngle'
