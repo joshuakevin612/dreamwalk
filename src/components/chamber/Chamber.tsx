@@ -1,13 +1,13 @@
 import { useEffect } from 'react'
 import { usePrefersReducedMotion } from '../../usePrefersReducedMotion'
-import Embers from '../Embers'
 import Sorcerer from '../Sorcerer'
+import Haze from './Haze'
 import CandleLayer from './CandleLayer'
 import Fog from './Fog'
 import GlowCanvas from './GlowCanvas'
 import Grain from './Grain'
+import { applyStageVars } from './geometry'
 import LightCanvas from './LightCanvas'
-import OrbCanvas from './OrbCanvas'
 import RoomCanvas from './RoomCanvas'
 import { flareCircle, setAwake, setCircleTarget } from './lightState'
 import './Chamber.css'
@@ -24,7 +24,7 @@ interface Props {
 }
 
 /**
- * The one shared scene: stone chamber, candle ring, sorcerer, mist, embers and the
+ * The one shared scene: stone chamber, candle ring, sorcerer, mist and the
  * post-processing overlays. Landing and wheel UI are drawn on top of it.
  */
 export default function Chamber({ awake, pose, circleEnergy = 0, flare = 0 }: Props) {
@@ -41,6 +41,12 @@ export default function Chamber({ awake, pose, circleEnergy = 0, flare = 0 }: Pr
   useEffect(() => {
     if (flare > 0) flareCircle(performance.now() / 1000)
   }, [flare])
+
+  useEffect(() => {
+    applyStageVars()
+    window.addEventListener('resize', applyStageVars)
+    return () => window.removeEventListener('resize', applyStageVars)
+  }, [])
 
   // Mouse parallax: layers read --px / --py (-1..1) and shift by different amounts.
   useEffect(() => {
@@ -72,9 +78,9 @@ export default function Chamber({ awake, pose, circleEnergy = 0, flare = 0 }: Pr
     <div className={`chamber${awake ? ' chamber--awake' : ''}`}>
       <RoomCanvas />
       <LightCanvas />
-      <OrbCanvas />
       <CandleLayer layer="back" />
       <Fog layer="back" />
+      <Haze />
       <div className="chamber__figure par-figure">
         <div className="chamber__floorglow" aria-hidden="true" />
         <Sorcerer pose={pose} awake={awake} />
@@ -82,7 +88,6 @@ export default function Chamber({ awake, pose, circleEnergy = 0, flare = 0 }: Pr
       <CandleLayer layer="front" />
       <Fog layer="front" />
       <GlowCanvas />
-      <Embers />
       <div className="chamber__warmth" aria-hidden="true" />
       <div className="chamber__vignette" aria-hidden="true" />
       <Grain />

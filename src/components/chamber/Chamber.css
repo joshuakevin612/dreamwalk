@@ -1,6 +1,8 @@
 :root {
   --stage-size: min(66vh, 92vw, 640px, max(220px, calc(2 * (var(--stage-cy) - 136px))));
   --stage-cy: 60vh;
+  --circle-size: calc(var(--stage-size) * 0.66);
+  --circle-cy: calc(var(--stage-cy) + var(--stage-size) * 0.2);
   --ink: #030203;
 }
 @supports (height: 1dvh) {
@@ -43,25 +45,26 @@
 .par-bg { transform: translate3d(calc(var(--px, 0) * -5px), calc(var(--py, 0) * -3px), 0) scale(1.03); }
 .par-candles { transform: translate3d(calc(var(--px, 0) * -9px), calc(var(--py, 0) * -5px), 0) scale(1.015); }
 .par-figure { --shift-x: calc(var(--px, 0) * -13px); --shift-y: calc(var(--py, 0) * -7px); }
+/* asleep, the figure sits lower so the face clears the title block */
+.chamber:not(.chamber--awake) .par-figure { --shift-y: calc(var(--py, 0) * -7px + var(--stage-size) * 0.27); }
 .par-circle { transform: translate3d(calc(var(--px, 0) * -17px), calc(var(--py, 0) * -9px), 0); transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 
-/* The sorcerer's box: 4:5, as tall as the stage, centred on it. */
+/* The sorcerer's box: 2:3 photo. Hood top sits 0.834*S above the stage centre; chin just above the circle. */
 .chamber__figure {
   position: absolute;
   left: 50%;
-  top: calc(var(--stage-cy) - var(--stage-size) * 0.716);
-  width: calc(var(--stage-size) * 0.96);
-  height: calc(var(--stage-size) * 1.2);
+  top: calc(var(--stage-cy) - var(--stage-size) * 0.914);
+  width: calc(var(--stage-size) * 1.067);
+  height: calc(var(--stage-size) * 1.6);
   transform: translate3d(calc(-50% + var(--shift-x, 0px)), var(--shift-y, 0px), 0);
   transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  filter: drop-shadow(0 -2px 5px rgba(60, 255, 143, 0.22)) drop-shadow(0 5px 7px rgba(255, 150, 50, 0.28));
 }
 .chamber__floorglow {
   position: absolute;
   left: -22%;
   right: -22%;
-  top: 84%;
-  height: 22%;
+  top: 75%;
+  height: 16.5%;
   background:
     radial-gradient(ellipse 40% 34% at 50% 40%, rgba(0, 0, 0, 0.85), transparent 70%),
     radial-gradient(ellipse 50% 46% at 50% 38%, rgba(60, 255, 143, 0.2), transparent 70%),
@@ -151,4 +154,50 @@
   .par-bg, .par-candles, .par-circle, .chamber__figure { transition: none; }
   .fog__belt, .grain { animation: none; }
   .chamber__floorglow { transition: none; }
+}
+
+/* Haze: light shafts and candle smoke */
+.haze { position: absolute; inset: 0; overflow: hidden; mix-blend-mode: screen; }
+.haze__shaft {
+  position: absolute;
+  top: -10%;
+  width: 22vw;
+  height: 95%;
+  background: linear-gradient(to bottom, rgba(255, 170, 90, 0.2), rgba(255, 140, 70, 0.07) 55%, transparent 90%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 45%, #000 55%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 45%, #000 55%, transparent);
+  filter: blur(14px);
+  transform-origin: 50% 0;
+  opacity: 0.55;
+  animation: shaft 16s ease-in-out infinite;
+}
+.haze__shaft--a { left: 12%; transform: rotate(16deg); }
+.haze__shaft--b { left: 66%; transform: rotate(-14deg); animation-delay: -6s; animation-duration: 21s; }
+.haze__shaft--c { left: 40%; width: 14vw; transform: rotate(3deg); opacity: 0.35; animation-delay: -11s; animation-duration: 26s; }
+@keyframes shaft { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.7; } }
+.haze__smoke {
+  position: absolute;
+  bottom: 22%;
+  width: 7vw;
+  height: 46%;
+  background: radial-gradient(ellipse 50% 50% at 50% 60%, rgba(200, 170, 150, 0.1), transparent 70%);
+  filter: blur(10px);
+  opacity: 0;
+  animation: smoke 18s ease-in infinite;
+}
+.haze__smoke--a { left: 24%; }
+.haze__smoke--b { left: 58%; animation-delay: -7s; animation-duration: 23s; }
+.haze__smoke--c { left: 76%; animation-delay: -13s; animation-duration: 20s; }
+@keyframes smoke {
+  0% { opacity: 0; transform: translate3d(0, 20%, 0) scaleX(0.7); }
+  25% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate3d(2vw, -35%, 0) scaleX(1.5); }
+}
+@media (max-width: 767px) {
+  .haze__shaft { width: 40vw; }
+  .haze__smoke { width: 16vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .haze__shaft, .haze__smoke { animation: none; }
+  .haze__smoke { opacity: 0.4; }
 }

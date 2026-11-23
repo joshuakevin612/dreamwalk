@@ -11,6 +11,9 @@ export interface Geo {
   S: number
   cx: number
   stageCy: number
+  /** Spell circle box size and centre y (smaller than S, sitting at the sorcerer's waist). */
+  Sc: number
+  circleCy: number
   /** Screen y of the point on the floor under the sorcerer. */
   baseY: number
   /** Screen y of the horizon / vanishing point. */
@@ -22,17 +25,63 @@ export interface Geo {
   project: (X: number, Z: number) => { x: number; y: number; s: number }
 }
 
-export function computeGeo(w: number, h: number): Geo {
+/**
+ * Where the stage (spell circle + sorcerer) sits. The hood top is 0.834*S above the stage
+ * centre and the circle's outer ring sits 0.2*S + 0.493*0.66*S below it (NEED).
+ * The HUD plates live above that and, on narrow screens, the teaser sits below it; on wide
+ * screens the teaser sits beside the circle. Chamber writes S and cy to --stage-size and
+ * --stage-cy (the CSS values are only the first-paint fallback).
+ */
+export interface Layout {
+  S: number
+  cy: number
+  mobile: boolean
+  /** true: teaser under the circle. false: teaser to the right of it. */
+  stacked: boolean
+}
+
+/** The spell circle is CIRCLE_K of S wide, centred CIRCLE_DY*S below the stage centre (the waist). */
+export const CIRCLE_K = 0.66
+export const CIRCLE_DY = 0.2
+/** Height needed: hood top 0.834S above centre to the circle's lowest ring. */
+const NEED = 0.834 + CIRCLE_DY + 0.493 * CIRCLE_K
+const HALF_W = 0.493 * CIRCLE_K
+
+const TEASER_W = 290
+export function layoutFor(w: number, h: number): Layout {
   const mobile = w < 768
-  const stageCy = h * (mobile ? 0.46 : 0.6)
-  // the cap keeps the circle clear of the HUD at the top
-  const S = Math.max(220, Math.min(h * 0.66, w * 0.92, 640, 2 * (stageCy - 136)))
+  const fit = (top: number, bottom: number, cap: number) => {
+    const A = h - top - bottom
+    const S = Math.max(200, Math.min(A / NEED, w * 0.92, 640, h * 0.72, cap))
+    return { S, cy: top + 0.834 * S + Math.max(0, A - NEED * S) / 2 }
+  }
+  if (!mobile) {
+    const side = fit(56, 30, 9999)
+    const margin = Math.min(Math.max(14, w * 0.04), 64)
+    if (w / 2 - HALF_W * side.S >= TEASER_W + margin + 16) return { ...side, mobile, stacked: false }
+  }
+  const st = fit(mobile ? 104 : 140, mobile ? 180 : 160, 9999)
+  return { ...st, mobile, stacked: true }
+}
+
+export function applyStageVars(): void {
+  const l = layoutFor(window.innerWidth, window.innerHeight)
+  const root = document.documentElement
+  root.style.setProperty('--stage-size', `${l.S.toFixed(1)}px`)
+  root.style.setProperty('--stage-cy', `${l.cy.toFixed(1)}px`)
+  root.style.setProperty('--circle-size', `${(l.S * CIRCLE_K).toFixed(1)}px`)
+  root.style.setProperty('--circle-cy', `${(l.cy + l.S * CIRCLE_DY).toFixed(1)}px`)
+  root.dataset.layout = l.stacked ? 'stacked' : 'side'
+}
+
+export function computeGeo(w: number, h: number): Geo {
+  const { S, cy: stageCy, mobile } = layoutFor(w, h)
   const baseY = stageCy + S * 0.376
   const hy = h * (mobile ? 0.3 : 0.46)
   const d = Math.max(70, baseY - hy)
   const zc = 3.6
   const f = zc * d
-  const rx = mobile ? w * 0.56 : Math.min(S * 0.62, w * 0.47)
+  const rx = mobile ? w * 0.56 : Math.min(S * 0.5, w * 0.47)
   const ringR = Math.min(rx / d, 2.0)
   return {
     w,
@@ -41,6 +90,8 @@ export function computeGeo(w: number, h: number): Geo {
     S,
     cx: w / 2,
     stageCy,
+    Sc: S * CIRCLE_K,
+    circleCy: stageCy + S * CIRCLE_DY,
     baseY,
     hy,
     f,

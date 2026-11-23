@@ -4,25 +4,44 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Dreamwalk: a Kiroween 2026 hackathon entry (Devpost, Resurrection category). The user pastes a dead GitHub repo URL, and an original robed sorcerer floats behind a green SVG spell circle with 6 wedges (Revive, Modernize, Rewrite, Salvage, Reincarnate, Bury). His head snaps toward the hovered wedge, and clicking a wedge shows an LLM-generated "vision" (resurrection plan), which can be exported as markdown.
+Dreamwalk: a Kiroween 2026 hackathon entry (Devpost, Resurrection category). The user pastes a dead GitHub repo URL, and an original robed sorcerer stands behind a green SVG spell circle with 6 wedges (Revive, Modernize, Rewrite, Salvage, Reincarnate, Bury). He turns his head toward the hovered wedge, and clicking a wedge shows an LLM-generated "vision" (resurrection plan), which can be exported as markdown.
 
 Status: front-end prototype with mock data. The backend (GitHub analysis, LLM visions) and export are not built yet.
 
+Known issue: `angleToWedge.test.ts` "Property 3 — rotational adjacency" fails intermittently. It's a float edge case at a wedge boundary (counterexample `[3, 0.01, 10, 2.999999999999993]`). It's in Kiro-owned code, so send it back to Kiro rather than fixing it by hand.
+
 ## Commands
 
-- `npm run dev`: Vite dev server on port 5173. Also in `.claude/launch.json` as `dreamwalk` for the preview pane.
+- `npm run dev`: Vite dev server on port 5173 (it moves to 5174+ if taken; read the actual port from the server log). Also in `.claude/launch.json` as `dreamwalk` for the preview pane.
 - `npm run build`: `tsc --noEmit` then `vite build`. Use it as the type check.
 - `npm test`: Vitest single run. For one file: `npx vitest run src/wheel/angleToWedge.test.ts`. For one test: add `-t "<name>"`.
 - Kiro CLI is not on PATH. Call it as `& "$env:LOCALAPPDATA\Kiro-Cli\kiro-cli.exe" ...` (v3.5.0; `chat`, `agent`, `powers`, `mcp`, `crew`). The user must run `kiro-cli login` themselves.
 
 ## Architecture
 
-- `App.tsx` keeps one persistent `chamber/Chamber` scene (room, candle ring, `Sorcerer`, fog, grain, `Embers`) and overlays `Landing` or `WheelScene` on it. State goes landing, then entering (the wake-up transition), then wheel. `WheelScene` reports the sorcerer's pose upward through `onPose`.
+- `App.tsx` keeps one persistent `chamber/Chamber` scene (room, candle ring, `Sorcerer`, haze, fog, grain) and overlays `Landing` or `WheelScene` on it. State goes landing, then entering (the wake-up transition), then wheel. `WheelScene` reports the sorcerer's pose upward through `onPose`.
+- **Chamber rendering** (`src/components/chamber/`) is a stack of canvases plus DOM/SVG overlays. From back to front: room (stone, side-wall arcade), light mask (dark overlay, deep-red haze, circle green wash), candles (back ring), `Haze` (CSS light shafts and smoke), the `Sorcerer`, the `SpellCircle`, candles (front ring), glow/bloom, fog, grain. There are deliberately no floating particles, orbs or sparks, because the user rejected them.
+  - `geometry.ts` is the one perspective camera that the floor, ring, candles, doorway and light pools project from. It also owns the responsive layout:
+    - `layoutFor(w, h)` picks the stage size `S` and center `cy` so the HUD never covers the face or the circle. It uses `side` layout (teaser beside the circle) on wide screens and `stacked` (teaser under it) otherwise.
+    - `applyStageVars()` writes `--stage-size`, `--stage-cy`, `--circle-size` and `--circle-cy`, plus `data-layout` on `<html>`. The values in `Chamber.css` are only the first-paint fallback.
+    - The circle is `CIRCLE_K` (0.66) of `S` wide, centered `CIRCLE_DY` (0.2) × `S` below the stage center, at the sorcerer's waist between his hands.
+    - Change these constants in `geometry.ts`. The CSS, the glow and light canvases, and the wheel hit-test box all follow them.
+  - `lightState.ts` is module-level shared state that every canvas reads each frame: the awake level and the circle energy (`setCircleTarget`, `flareCircle`, `getCircle`). App passes `circleEnergy` (0 dormant, ~0.45 idle, 1 while hovering) and a `flare` counter (bumped on wedge click) into `Chamber`.
+  - `useCanvasLoop.ts` gives each canvas one rAF loop, caps DPR at 1.5 and pauses when the tab is hidden. Static paint (stone, candle bodies, sprites) is cached, and only cheap things animate per frame. Circle light in `GlowCanvas` is scaled by a fade that goes to zero when the circle is dormant, so the landing screen has no ghost halo.
+  - **The Sorcerer is photographic.** It's six stacked full-body cutouts in `public/sorcerer/full/web/{front,left,right,up,down,dormant}.webp`, toggled by opacity so swaps are instant. Only one is visible at a time.
+    - The body is identical in every pose; only the head turns. The green palm-fire `Fire` overlays are positioned on the open palms in percent of the figure box, and hidden in `dormant`.
+    - Don't add outline glows (`drop-shadow`) or `screen`-blended tints over the whole figure box: they draw a halo around the silhouette. Use `overlay` or `soft-light` so black stays black.
+  - **Image pipeline:** the source images are user-generated in `public/sorcerer/full/` (`*.png`, plus `dormant.jpg`, which has different framing). `python scripts/sorcerer_cutout.py`, run from the repo root, regenerates the webps.
+    - It grades the navy robe toward black (via `scripts/sorcerer_grade.py`) and keys the black background to alpha.
+    - The body uses one shared, gap-closed mask built from the union of all poses, with a row-span fill across the torso. Only the head region uses each pose's own mask. Per-pose luminance keying ate holes in the black robe that moved between poses, so don't go back to it.
+    - The script needs Pillow, numpy and scipy.
+    - `public/sorcerer/*.png` and `public/sorcerer/web/*.jpg` are the older head-only portraits and are no longer referenced.
 - All wheel math goes through **`src/wheelApi.ts`**, a single re-export of Kiro's code in **`src/wheel/`** (from the `wheel-angle` spec). **`src/wheel/` is Kiro-owned:** don't hand-edit it. Send failures back to Kiro instead.
 - The contract: `angleToWedge(dx, dy, radius, { wedges, deadZoneRatio }) → { angleDeg, wedgeIndex | null }`.
   - 0° is straight up and angles increase clockwise. Wedge 0 is centered at the top. Inside `radius * deadZoneRatio` the result is null.
   - `useWheelAngle(ref, opts?) → { angleDeg | null, wedgeIndex | null, distance }`. Defaults are 6 wedges and a 0.25 dead zone.
-- The Sorcerer maps `angleDeg` to 8 head poses plus a front idle pose, with a ~70ms `steps()` snap. Reduced motion is handled through `usePrefersReducedMotion`.
+- The Sorcerer maps `angleDeg` to an image: up-left, up and up-right use `up`; down-left, down and down-right use `down`; left and right use their own images; idle uses `front`; before wake-up it shows `dormant`. Reduced motion is handled through `usePrefersReducedMotion`.
+- `SpellCircle` wedge labels are green engraved caps set along the arc. The wedge dividers are faint at rest, and a slow light pulse runs along them every ~9s (off under reduced motion).
 - `src/mock/visions.ts` holds per-wedge mock teasers and steps until the backend exists.
 - Planned backend: Vercel serverless functions in `/api`, with keys only on the server. Env var names are in `.env.example`: `ANTHROPIC_API_KEY`, `GITHUB_TOKEN`, `ANTHROPIC_MODEL_VISION`, `ANTHROPIC_MODEL_TEASER`.
   - Keep the deterministic heuristics (days dead, death score) separate from the LLM narrative.
@@ -34,13 +53,14 @@ Status: front-end prototype with mock data. The backend (GitHub analysis, LLM vi
 - **Don't fake Kiro artifacts:** never hand-write files under `.kiro/` or log entries to look like Kiro made them. The write-up (`KIRO_LOG.md`) must truthfully state what Claude did, including running Kiro CLI.
 - **`.kiro/` stays committed:** it must be at the repo root and never in `.gitignore`. That is a disqualification rule.
 - `KIRO_PLAYBOOK.md` is the user's beginner guide for the Kiro steps.
+- When running Kiro CLI headless, pipe the prompt on stdin (PowerShell mangles quotes in arguments) and grant only `--trust-tools=fs_read,fs_write`. Auto mode blocks `--trust-all-tools`. Claude runs the tests and sends failures back with `--resume`. Use `--v3 --mode spec` for specs.
 
 ## Design rules
 
 - **Colors:** near-black and stone greys, candle amber `#FFB347`/`#C8641E`, dried-blood crimson `#5A0F14`/`#8B1A1A`. Spell green `#3CFF8F` and deep green `#0B6B3A` are the only unnatural light: the circle, the eyes and the palm fire. No other bright colors.
-- **Look:** a cinematic, dark-fantasy game scene, not an app. The sorcerer is mostly shadow, defined by rim light, with small intense green eyes. Panels look like a grimoire or game HUD: thin rules, no filled buttons.
+- **Look:** a realistic, cinematic dark-fantasy scene, not an app. Light should read as real emitted light with smooth falloff, never flat vector shapes or cartoon outlines. The sorcerer is a photoreal figure in a near-black robe with intense green eyes. Panels look like a grimoire or game HUD: thin rules, no filled buttons.
 - **Fonts:** IM Fell English for headings, JetBrains Mono for data.
-- **Motion:** only the scene animates (circle, sorcerer, candles, fog, embers, grain, parallax). UI text and panels stay still.
+- **Motion:** only the scene animates (circle, sorcerer, candles, haze, fog, grain, parallax). UI text and panels stay still.
 - **Reduced motion:** honor `prefers-reduced-motion`.
 - **Mobile:** tap-to-select below 768px, with no horizontal scroll.
 - **IP:** the sorcerer is original. Never write franchise, movie or character names anywhere: code, copy, README or video. Devpost bans third-party trademarks.

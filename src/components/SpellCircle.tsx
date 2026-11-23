@@ -96,10 +96,14 @@ const GEMS = Array.from({ length: 12 }, (_, i) => pt(291, i * 30))
 function Glow({ children }: { children: ReactNode }) {
   return (
     <>
-      <g filter="url(#sc-bloom)" opacity="0.7">
+      <g filter="url(#sc-bloom2)" opacity="0.55">
+        {children}
+      </g>
+      <g filter="url(#sc-bloom)" opacity="0.8">
         {children}
       </g>
       <g>{children}</g>
+      <g className="core">{children}</g>
     </>
   )
 }
@@ -153,7 +157,7 @@ export default function SpellCircle({ active, onSelect, onKeyActive }: Props) {
           dy,
           d: sector(R_IN, R_OUT, centre - SPAN / 2 + 1.2, centre + SPAN / 2 - 1.2),
           inner: sector(R_IN + 6, R_OUT - 6, centre - SPAN / 2 + 3.5, centre + SPAN / 2 - 3.5),
-          arc: textArc(flip ? 192 : 180, centre, flip),
+          arc: textArc(flip ? 196 : 176, centre, flip),
         }
       }),
     [],
@@ -189,6 +193,9 @@ export default function SpellCircle({ active, onSelect, onKeyActive }: Props) {
           <filter id="sc-bloom" x="-15%" y="-15%" width="130%" height="130%">
             <feGaussianBlur stdDeviation="1.6" />
           </filter>
+          <filter id="sc-bloom2" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="5" />
+          </filter>
           <filter id="sc-feather" x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="11" />
           </filter>
@@ -198,7 +205,7 @@ export default function SpellCircle({ active, onSelect, onKeyActive }: Props) {
           </radialGradient>
           <radialGradient id="sc-fill-on" gradientUnits="userSpaceOnUse" cx="300" cy="300" r="232">
             <stop offset="0.3" stopColor="#3cff8f" stopOpacity="0" />
-            <stop offset="1" stopColor="#3cff8f" stopOpacity="0.1" />
+            <stop offset="1" stopColor="#3cff8f" stopOpacity="0.24" />
           </radialGradient>
           <radialGradient id="sc-glow-on" gradientUnits="userSpaceOnUse" cx="300" cy="300" r="232">
             <stop offset="0.3" stopColor="#3cff8f" stopOpacity="0" />
@@ -301,6 +308,15 @@ export default function SpellCircle({ active, onSelect, onKeyActive }: Props) {
             </g>
           )
         })}
+
+        {/* a slow pulse of light runs outward along the dividing lines and then around the rim */}
+        <g className="pulses" aria-hidden="true">
+          {Array.from({ length: WEDGES }, (_, i) => {
+            const a = i * SPAN + SPAN / 2
+            return <path key={i} className="pulse pulse--line" pathLength="1" d={`M${P(R_IN, a)} L${P(R_OUT, a)}`} />
+          })}
+          <circle className="pulse pulse--ring" cx={C} cy={C} r={R_OUT} pathLength="1" />
+        </g>
 
         {sparks && (
           <g key={sparks.key} className="sparks" aria-hidden="true">

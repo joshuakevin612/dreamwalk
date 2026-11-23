@@ -52,6 +52,7 @@
 .stroke--thin { stroke-width: 0.8; stroke-opacity: 0.7; }
 .stroke--hot { stroke: #c9ffe0; stroke-opacity: 0.95; stroke-width: 1.4; }
 .stroke--deep { stroke: #0b6b3a; stroke-opacity: 1; stroke-width: 1.5; }
+.core .stroke { stroke: #e6fff0; stroke-width: 0.5; stroke-opacity: 0.9; }
 .stroke--dash { stroke-dasharray: 2 7; }
 
 /* concentric rings draw themselves in when the circle appears */
@@ -67,6 +68,7 @@
   animation: draw 1.5s cubic-bezier(0.4, 0.1, 0.2, 1) both;
 }
 .ring--bold { stroke-width: 2.4; stroke-opacity: 0.95; }
+.circle__layer--7 { filter: drop-shadow(0 0 2px #3cff8f) drop-shadow(0 0 8px rgba(60, 255, 143, 0.55)); }
 @keyframes draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
@@ -84,7 +86,7 @@
 .wedge__shape {
   fill: url(#sc-fill);
   stroke: #3cff8f;
-  stroke-opacity: 0.5;
+  stroke-opacity: 0.4;
   stroke-width: 1;
   transition: stroke-opacity 140ms, stroke-width 140ms;
 }
@@ -102,27 +104,59 @@
 .wedge__glow { fill: url(#sc-glow-on); opacity: 0; transition: opacity 200ms; pointer-events: none; }
 .wedge__label {
   font-family: var(--serif);
-  font-size: 16px;
-  letter-spacing: 0.16em;
+  font-size: 26px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  fill: #d9efe2;
-  fill-opacity: 0.9;
+  fill: #3cff8f;
+  fill-opacity: 0.72;
   pointer-events: none;
-  paint-order: stroke;
-  stroke: rgba(0, 0, 0, 0.9);
-  stroke-width: 3.6px;
-  stroke-linejoin: round;
-  transition: fill 140ms;
+  transition: fill-opacity 160ms, fill 160ms;
 }
 
-.wedge--on .wedge__shape { fill: url(#sc-fill-on); stroke-opacity: 0.7; stroke-width: 1.2; }
+.wedge--on .wedge__shape { fill: url(#sc-fill-on); stroke-opacity: 1; stroke-width: 1.6; }
 .wedge--on .wedge__glow { opacity: 1; }
 .wedge--on .wedge__glyph { stroke: #c9ffe0; stroke-opacity: 1; }
 .wedge--on .wedge__gem { fill: #3cff8f; }
 .wedge--on .wedge__label {
-  fill: #fff;
+  fill: #b8ffd6;
   fill-opacity: 1;
-  filter: drop-shadow(0 0 4px rgba(60, 255, 143, 0.95)) drop-shadow(0 0 12px rgba(60, 255, 143, 0.8));
+  filter: drop-shadow(0 0 3px rgba(60, 255, 143, 0.9));
+}
+.wedge--on .wedge__shape { filter: drop-shadow(0 0 3px rgba(60, 255, 143, 0.9)); }
+
+/* light travelling along the dividers, then round the rim */
+.pulses { pointer-events: none; }
+.pulse {
+  fill: none;
+  stroke: #9dffc8;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.2 1.3;
+  stroke-dashoffset: 0.2;
+  opacity: 0;
+  filter: drop-shadow(0 0 3px rgba(60, 255, 143, 0.9));
+  animation: pulse-line 9s ease-in-out 3s infinite;
+}
+.pulse--ring {
+  stroke-dasharray: 0.12 1.2;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transform: rotate(-90deg);
+  animation-name: pulse-ring;
+}
+@keyframes pulse-line {
+  0% { opacity: 0; stroke-dashoffset: 0.2; }
+  4% { opacity: 0.85; }
+  26% { opacity: 0.85; }
+  32% { opacity: 0; stroke-dashoffset: -1; }
+  100% { opacity: 0; stroke-dashoffset: -1; }
+}
+@keyframes pulse-ring {
+  0%, 30% { opacity: 0; stroke-dashoffset: 0.12; }
+  34% { opacity: 0.8; }
+  70% { opacity: 0.8; }
+  76% { opacity: 0; stroke-dashoffset: -1; }
+  100% { opacity: 0; stroke-dashoffset: -1; }
 }
 
 .sigil { transform-box: view-box; transform-origin: 50% 50%; animation: pulse 3.2s ease-in-out infinite; pointer-events: none; }
@@ -143,11 +177,12 @@
 
 /* Phones: bigger, plainer labels so the wedges stay readable at small scale. */
 @media (max-width: 767px) {
-  .wedge__label { font-size: 22px; letter-spacing: 0.04em; text-transform: none; stroke-width: 4px; }
+  .wedge__label { font-size: 27px; letter-spacing: 0.03em; text-transform: none; fill-opacity: 0.7; }
   .circle__layer--5 { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .spin, .sigil, .spark, .circle__layer, .circle__wedges, .ring { animation: none; }
+  .pulse { animation: none; display: none; }
   .wedge, .wedge__shape, .wedge__glow, .wedge__label { transition: none; }
 }

@@ -171,6 +171,28 @@ function paintRoom(ctx: CanvasRenderingContext2D, w: number, h: number, geo: Geo
         ctx.stroke()
       }
     }
+    // blind arcade: deep arched recesses with lit rims, receding down the wall
+    const px2 = (Z2: number) => cx + (side * Xw * f) / Z2
+    for (let Zc = zLo + 0.6; Zc < Zw - 1; Zc += 2.6) {
+      const hw2 = 0.95
+      const Ys = Hc * 0.42
+      const ra = Hc * 0.2
+      const pts: Pt[] = [{ x: px2(Zc - hw2), y: wallY(Hc * 0.04, Zc - hw2) }]
+      for (let i = 0; i <= 16; i++) {
+        const tt = (i / 16) * Math.PI
+        const Z2 = Zc - hw2 * Math.cos(tt)
+        pts.push({ x: px2(Z2), y: wallY(Ys + ra * Math.sin(tt), Z2) })
+      }
+      pts.push({ x: px2(Zc + hw2), y: wallY(Hc * 0.04, Zc + hw2) })
+      ctx.beginPath()
+      pts.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)))
+      ctx.closePath()
+      ctx.fillStyle = 'rgba(0,0,0,0.55)'
+      ctx.fill()
+      ctx.strokeStyle = 'rgba(255,190,130,0.22)'
+      ctx.lineWidth = 1.6
+      ctx.stroke()
+    }
     texture(new DOMMatrix([0.8, 0, 0, 0.8, 0, 0]), 0.5)
     ctx.fillRect(0, 0, w, h)
     ctx.globalAlpha = 1

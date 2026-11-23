@@ -5,128 +5,75 @@
   isolation: isolate;
   transition: filter 1.6s ease;
 }
-.sorc--dormant { filter: brightness(0.55) saturate(0.8); }
-.sorc__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.sorc--dormant { filter: brightness(0.85) saturate(0.85); }
 
-/* every layer shares the 400x500 box so shapes line up exactly */
-.sl,
-.sorc__layer,
 .sorc__float {
+  position: absolute;
+  inset: 0;
+  animation: bob 7s ease-in-out infinite;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0.4%); }
+  50% { transform: translateY(-1.4%); }
+}
+
+/* the photo: soft side and top fade, lower body dissolving into the floor.
+   The sparkle mark sits in the faded bottom-right corner. */
+.sorc__photo {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 4%, #000 56%, rgba(0, 0, 0, 0.5) 70%, transparent 88%);
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 4%, #000 56%, rgba(0, 0, 0, 0.5) 70%, transparent 88%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  filter: contrast(1.3) brightness(0.97) saturate(1.08);
+}
+.sorc__photo img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  display: block;
+  user-select: none;
+  pointer-events: none;
 }
-.sl { display: block; overflow: visible; }
-
-/* idle levitation */
-.sorc__float { animation: bob 7s ease-in-out infinite; }
-@keyframes bob {
-  0%, 100% { transform: translateY(0.6%); }
-  50% { transform: translateY(-2.2%); }
+/* green uplight from the circle on the lower robe and hands; amber on the right edge */
+.sorc__up,
+.sorc__rim { position: absolute; inset: 0; pointer-events: none; }
+.sorc__up {
+  background: linear-gradient(to top, rgba(60, 255, 143, 0.5) 0%, rgba(11, 107, 58, 0.25) 30%, transparent 55%);
+  mix-blend-mode: overlay;
+  transition: opacity 1s ease;
 }
+.sorc__rim {
+  background: linear-gradient(to right, transparent 45%, rgba(200, 100, 30, 0.25) 75%, rgba(255, 179, 71, 0.55) 100%);
+  mix-blend-mode: soft-light;
+}
+.sorc--dormant .sorc__up { opacity: 0.4; }
 
-/* smoke tendrils sway from the base of his back */
-.tend { transform-origin: 50% 42%; will-change: transform; }
-.tend--1 { animation: sway-a 9s ease-in-out infinite alternate; }
-.tend--2 { animation: sway-b 11s ease-in-out infinite alternate; }
-.tend--3 { animation: sway-c 13s ease-in-out infinite alternate; }
-@keyframes sway-a { from { transform: rotate(-3.5deg) skewX(2deg); } to { transform: rotate(2.5deg) skewX(-1.5deg); } }
-@keyframes sway-b { from { transform: rotate(3deg) skewX(-2deg); } to { transform: rotate(-3deg) skewX(1.5deg); } }
-@keyframes sway-c { from { transform: rotate(-2deg) scaleY(1); } to { transform: rotate(2.4deg) scaleY(1.04); } }
-
-/* ragged hems drift */
-.hem { transform-origin: 50% 87%; will-change: transform; }
-.hem--1 { animation: hem-a 5.6s ease-in-out infinite alternate; }
-.hem--2 { animation: hem-b 6.8s ease-in-out infinite alternate; }
-@keyframes hem-a { from { transform: skewX(-1.8deg) translateX(-0.4%); } to { transform: skewX(1.6deg) translateX(0.5%); } }
-@keyframes hem-b { from { transform: skewX(1.6deg) translateX(0.4%); } to { transform: skewX(-1.9deg) translateX(-0.5%); } }
-
-/* hands and palm fire */
-.sorc__hand { position: absolute; overflow: visible; display: block; -webkit-mask-image: linear-gradient(to top, transparent 6%, #000 32%); mask-image: linear-gradient(to top, transparent 6%, #000 32%); }
-.sorc--awake .sorc__fingers { filter: drop-shadow(0 0 2px rgba(60, 255, 143, 0.6)); }
-.sorc__hand--r { transform: scaleX(-1); }
-.sorc__fire { transition: opacity 1.2s ease 0.5s; mix-blend-mode: screen; }
+/* palm fire */
+.sorc__fire {
+  position: absolute;
+  overflow: visible;
+  display: block;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  transition: opacity 1.2s ease 0.5s;
+}
 .sorc--dormant .sorc__fire { opacity: 0; transition-delay: 0s; }
 .fire { transform-box: fill-box; transform-origin: 50% 100%; animation: flick 1.1s ease-in-out infinite alternate; }
-.fire--b { animation-duration: 0.8s; animation-delay: -0.3s; }
-.fire--c { animation-duration: 1.3s; animation-delay: -0.6s; }
 @keyframes flick {
   from { transform: scale(1, 0.86) rotate(-3deg); }
   to { transform: scale(0.88, 1.16) rotate(3deg); }
 }
 
-/* head: three layers that slide by different amounts. The snap is a fast stepped jump. */
-.sorc__head {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 30%;
-  transition: transform 70ms steps(3, end);
-}
-.sorc__layer {
-  transform-origin: 50% 30%;
-  transition: transform 70ms steps(3, end), filter 1.4s ease;
-}
-.sorc--dormant .sorc__layer--face { filter: brightness(0.5); }
-/* waking: the head lifts slowly instead of snapping */
-.sorc--rising .sorc__head,
-.sorc--rising .sorc__layer { transition: transform 1.6s cubic-bezier(0.3, 0.6, 0.2, 1) 0.5s, filter 1.4s ease; }
-.sorc--dormant .sorc__head,
-.sorc--dormant .sorc__layer { transition: transform 1.2s ease, filter 1.4s ease; }
-
-/* eyes */
-.sorc__eyes { position: absolute; inset: 0; mix-blend-mode: screen; opacity: 0; transition: opacity 0.4s ease; }
-.sorc--awake .sorc__eyes { opacity: 1; animation: ignite 1.4s linear 0.5s backwards; }
-@keyframes ignite {
-  0% { opacity: 0; }
-  14% { opacity: 0.9; }
-  22% { opacity: 0.1; }
-  38% { opacity: 1; }
-  48% { opacity: 0.35; }
-  64%, 100% { opacity: 1; }
-}
-.sorc__eyesvg {
-  position: absolute;
-  left: 37.5%;
-  top: 12%;
-  width: 25%;
-  height: 16%;
-  overflow: visible;
-}
-.sorc__cast {
-  position: absolute;
-  left: 14%;
-  top: -4%;
-  width: 72%;
-  height: 46%;
-  background: radial-gradient(ellipse at 50% 46%, rgba(60, 255, 143, 0.26), rgba(60, 255, 143, 0.07) 45%, transparent 72%);
-  opacity: 0.16;
-  transition: opacity 0.2s ease;
-}
-.sorc--look .sorc__cast { opacity: 0.3; }
-/* looking at a wedge: the eyes flare */
-.sorc__flare { opacity: 0; transition: opacity 0.18s ease-out; }
-.sorc--look .sorc__flare { opacity: 1; }
-.sorc__eyesvg { filter: drop-shadow(0 0 2px rgba(60, 255, 143, 0.95)); }
-.sorc--look .sorc__eyesvg { filter: drop-shadow(0 0 4px rgba(60, 255, 143, 1)); }
-/* a slower copy of the eyes lags behind a head turn and leaves a faint smear */
-.sorc .sorc__layer--trail { opacity: 0; filter: blur(2.5px); transition: transform 0.55s ease-out, opacity 0.2s; pointer-events: none; }
-.sorc--look .sorc__layer--trail { opacity: 0.55; }
-.sorc--look .sorc__layer--trail .sorc__eyes { animation: none; }
-
-.sorc__eyerim { opacity: 0.4; transition: opacity 0.4s; }
-.sorc--dormant .sorc__eyerim { opacity: 0; }
-
-@media (max-width: 767px) {
-  .sorc__detail { display: none; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .sorc__float, .tend, .hem, .fire { animation: none; }
-  .sorc__eyes { animation: none !important; }
+  .sorc__float, .fire { animation: none; }
   .sorc,
-  .sorc__head,
-  .sorc__layer,
   .sorc__fire,
-  .sorc__flare { transition: none !important; }
+  .sorc__up { transition: none !important; }
 }

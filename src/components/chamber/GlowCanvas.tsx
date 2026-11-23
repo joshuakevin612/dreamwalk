@@ -8,7 +8,7 @@ import { useCanvasLoop, type FrameFn } from './useCanvasLoop'
 
 /**
  * Screen-blended bloom drawn over everything but the UI: huge soft halos on the flames and
- * the doorway, the circle's green bloom, and a green tint drifting through the floor mist.
+ * the doorway, and the circle's green light (hot ring core, bloom, cloak and floor spill).
  * Half resolution; every sprite is cached, only alpha and position move.
  */
 export default function GlowCanvas() {
@@ -21,9 +21,27 @@ export default function GlowCanvas() {
       const halo = getHaloSprite()
       const green = getSoftSprite('60,255,143')
       const ember = getSoftSprite('255,120,40')
-      const { S, cx, stageCy } = geo
+      const { Sc: S, cx, circleCy: stageCy } = geo
       const door = doorway(geo)
       const pool = floorEllipse(geo, geo.ringR * 1.9)
+      // ring bloom sprite: normalised radius 1 = Z/2; the ring sits at 0.76 of it
+      const Z = S * 1.3
+      const ringR = Z / 2
+      const ringSprite = document.createElement('canvas')
+      ringSprite.width = ringSprite.height = 256
+      const sg = ringSprite.getContext('2d')
+      if (sg) {
+        const g = sg.createRadialGradient(128, 128, 0, 128, 128, 128)
+        g.addColorStop(0.5, 'rgba(11,107,58,0)')
+        g.addColorStop(0.68, 'rgba(11,107,58,0.3)')
+        g.addColorStop(0.735, 'rgba(60,255,143,0.7)')
+        g.addColorStop(0.758, 'rgba(200,255,225,1)')
+        g.addColorStop(0.78, 'rgba(60,255,143,0.7)')
+        g.addColorStop(0.84, 'rgba(11,107,58,0.32)')
+        g.addColorStop(1, 'rgba(11,107,58,0)')
+        sg.fillStyle = g
+        sg.fillRect(0, 0, 256, 256)
+      }
       const blob = (img: HTMLCanvasElement, x: number, y: number, rx: number, ry: number) =>
         ctx.drawImage(img, x - rx, y - ry, rx * 2, ry * 2)
 
@@ -46,19 +64,25 @@ export default function GlowCanvas() {
         ctx.globalAlpha = 0.07 * Math.min(lev, 1.2)
         blob(ember, door.x, door.y, door.r * 1.7, door.r * 1.9)
 
+        // all circle light fades out below E 0.3, so a dormant circle leaves no ghost halo
+        const fade = Math.min(1, E / 0.3)
         if (E > 0.005) {
-          // gentle bloom around the circle itself
-          ctx.globalAlpha = clamp(0.07 * E, 0, 0.18)
-          blob(green, cx, stageCy, S * 0.78, S * 0.62)
-          // green stains in the floor mist: slow patches sliding across the pool
-          for (let k = 0; k < 5; k++) {
-            const drift = reduced ? 0 : Math.sin(t * 0.07 + k * 1.7) * pool.rx * 0.28
-            const rise = reduced ? 0 : Math.sin(t * 0.11 + k * 2.9) * pool.ry * 0.12
-            const px = pool.x + (k - 2) * pool.rx * 0.34 + drift
-            const py = pool.y + pool.ry * (0.15 + (k % 2) * 0.2) + rise
-            ctx.globalAlpha = clamp(0.1 * E * (0.75 + 0.25 * Math.sin(t * 0.3 + k)), 0, 0.25)
-            blob(green, px, py, pool.rx * 0.4, pool.ry * 0.62)
-          }
+          const hot = clamp((0.35 + 0.5 * E) * fade, 0, 1)
+          const pulse = reduced ? 1 : 1 + 0.03 * Math.sin(t * 1.3)
+          // the ring itself: hot light-green core falling off to deep green, as emitted light
+          ctx.globalAlpha = clamp(hot * pulse, 0, 1)
+          blob(ringSprite, cx, stageCy, ringR, ringR)
+          // the lit disc inside the ring and a wide bloom around it
+          ctx.globalAlpha = clamp(0.1 * E * fade, 0, 0.22)
+          blob(green, cx, stageCy, S * 0.52, S * 0.52)
+          ctx.globalAlpha = clamp(0.08 * E * fade, 0, 0.2)
+          blob(green, cx, stageCy, S * 0.95, S * 0.8)
+          // light thrown up onto the cloak's lower edge and the hands
+          ctx.globalAlpha = clamp(0.07 * E * fade, 0, 0.16)
+          blob(green, cx, stageCy + S * 0.08, S * 0.5, S * 0.3)
+          // one continuous spill across the floor in front of the circle
+          ctx.globalAlpha = clamp(0.14 * E * fade, 0, 0.3)
+          blob(green, pool.x, pool.y + pool.ry * 0.25, pool.rx * 0.85, pool.ry * 0.9)
         }
         ctx.globalAlpha = 1
         ctx.globalCompositeOperation = 'source-over'

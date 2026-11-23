@@ -10,10 +10,10 @@
 /* The stage is the square the wheel math measures. It sits exactly over the sorcerer. */
 .stage {
   position: absolute;
-  left: calc(50% - var(--stage-size) / 2);
-  top: calc(var(--stage-cy) - var(--stage-size) / 2);
-  width: var(--stage-size);
-  height: var(--stage-size);
+  left: calc(50% - var(--circle-size) / 2);
+  top: calc(var(--circle-cy) - var(--circle-size) / 2);
+  width: var(--circle-size);
+  height: var(--circle-size);
   touch-action: manipulation;
 }
 
@@ -34,7 +34,7 @@
 .hud__plate {
   position: relative;
   padding: 12px 20px 12px 18px;
-  max-width: min(560px, 70vw);
+  max-width: min(560px, calc(50vw - var(--stage-size) * 0.55 - 30px));
   background: linear-gradient(90deg, rgba(8, 4, 5, 0.8), rgba(8, 4, 5, 0.35));
   border-left: 1px solid rgba(200, 100, 30, 0.7);
   backdrop-filter: blur(3px);
@@ -171,6 +171,24 @@
 @keyframes hud-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
+/* stacked layout (HUD has the whole top strip)
+*/
+:root[data-layout='stacked'] .hud__plate { max-width: none; }
+/* stacked layout (narrow screens): the teaser moves under the circle */
+:root[data-layout='stacked'] .teaser {
+  top: auto;
+  right: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: min(560px, calc(100vw - 28px));
+  transform: translateX(50%);
+  padding: 14px 16px;
+  border-right: 0;
+  border-left: 1px solid rgba(60, 255, 143, 0.35);
+  background: linear-gradient(90deg, rgba(8, 4, 5, 0.85), rgba(8, 4, 5, 0.45));
+}
+:root[data-layout='stacked'] .teaser h2 { font-size: 24px; margin-bottom: 6px; }
+:root[data-layout='stacked'] .teaser p { margin-bottom: 6px; }
+
 @media (max-width: 767px) {
   .hud { flex-wrap: nowrap; }
   .hud__plate { flex: 1; max-width: none; padding: 8px 12px; }
@@ -179,19 +197,7 @@
   .hud__long { display: none; }
   .hud__short { display: inline; }
   .hud__back { padding: 0 12px; }
-  .teaser {
-    top: auto;
-    right: 14px;
-    left: 14px;
-    bottom: max(14px, env(safe-area-inset-bottom));
-    width: auto;
-    transform: none;
-    padding: 14px 16px;
-    border-right: 0;
-    border-left: 1px solid rgba(60, 255, 143, 0.35);
-    background: linear-gradient(90deg, rgba(8, 4, 5, 0.85), rgba(8, 4, 5, 0.45));
-  }
-  .teaser h2 { font-size: 24px; margin-bottom: 6px; }
+  .hud__plate { max-width: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

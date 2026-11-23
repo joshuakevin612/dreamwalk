@@ -4,12 +4,11 @@ import { flicker, getSoftSprite, placeCandles } from './candles'
 import { doorway, floorEllipse, type Geo } from './geometry'
 import { clamp } from './rng'
 import { getCircle, getLevel } from './lightState'
-import { placeOrbs } from './orbs'
 import { useCanvasLoop, type FrameFn } from './useCanvasLoop'
 
 /**
  * Lighting for the room, drawn as a darkness mask over the stone: fill with near-black,
- * then punch warm pools out of it for every flame, the doorway, the crimson orbs and the
+ * then punch warm pools out of it for every flame, the doorway and the
  * spell circle's green fire. Colour is added on top so amber, crimson and green mix.
  * It runs at half resolution because the pools are soft anyway.
  */
@@ -20,12 +19,10 @@ export default function LightCanvas() {
   const setup = useCallback(
     (ctx: CanvasRenderingContext2D, w: number, h: number, geo: Geo): FrameFn => {
       const list = placeCandles(geo)
-      const orbs = placeOrbs(geo)
       const white = getSoftSprite('255,255,255')
       const amber = getSoftSprite('200,100,30')
       const ember = getSoftSprite('255,120,40')
       const crimson = getSoftSprite('139,26,26')
-      const red = getSoftSprite('255,59,59')
       const green = getSoftSprite('60,255,143')
       const { S, cx, hy, f, baseY } = geo
       const door = doorway(geo)
@@ -52,12 +49,12 @@ export default function LightCanvas() {
         const lev = Math.min(getLevel(t), 1.8)
         const E = clamp(getCircle(t), 0, 1.9)
         const breathe = reduced ? 1 : 1 + 0.045 * Math.sin(t * 0.7) + 0.02 * Math.sin(t * 1.9)
-        const exposure = 0.06 + 0.08 * Math.min(lev, 1)
+        const exposure = 0.1 + 0.1 * Math.min(lev, 1)
 
         ctx.globalCompositeOperation = 'source-over'
         ctx.globalAlpha = 1
         ctx.clearRect(0, 0, w, h)
-        ctx.fillStyle = 'rgba(2,1,3,0.93)'
+        ctx.fillStyle = 'rgba(2,1,3,0.87)'
         ctx.fillRect(0, 0, w, h)
 
         // punch the light out of the dark: a base exposure so the architecture reads
@@ -77,10 +74,6 @@ export default function LightCanvas() {
         // the warm doorway is the brightest thing in the back wall
         ctx.globalAlpha = clamp(0.75 * Math.min(lev, 1.2), 0, 0.9)
         blob(white, door.x, door.y, door.r * 1.5, door.r * 1.7)
-
-        // the orbs light the walls and ceiling around them
-        ctx.globalAlpha = clamp(0.38 * Math.min(lev, 1.2), 0, 0.6)
-        for (const o of orbs) blob(white, o.x, o.y, o.r * 4.5, o.r * 4)
 
         const I: number[] = []
         for (let n = 0; n < list.length; n++) {
@@ -133,12 +126,13 @@ export default function LightCanvas() {
         blob(ember, door.x, door.y, door.r * 1.25, door.r * 1.5)
         ctx.globalAlpha = 0.18 * lv
         blob(amber, door.x, door.bottom - door.r * 0.2, door.r * 1.8, door.r * 0.6)
-        // red orb light
-        for (let i = 0; i < orbs.length; i++) {
-          const o = orbs[i]
-          ctx.globalAlpha = (0.22 + (reduced ? 0 : 0.08 * Math.sin(t * 0.8 + o.seed))) * lv
-          blob(red, o.x, o.y, o.r * 4.2, o.r * 3.6)
-        }
+        // deep red ambient bounce: one smooth haze in the dark, breathing very slowly
+        const haze = (reduced ? 1 : 1 + 0.06 * Math.sin(t * 0.35)) * lv
+        ctx.globalAlpha = 0.2 * haze
+        blob(crimson, cx - w * 0.3, hy - h * 0.2, w * 0.42, h * 0.5)
+        blob(crimson, cx + w * 0.3, hy - h * 0.2, w * 0.42, h * 0.5)
+        ctx.globalAlpha = 0.14 * haze
+        blob(crimson, cx, hy - h * 0.34, w * 0.7, h * 0.3)
 
         // green fire from the spell circle: floor pool, wall wash, pillars
         if (E > 0.005) {
@@ -146,8 +140,11 @@ export default function LightCanvas() {
           blob(green, pool.x, pool.y, pool.rx, pool.ry)
           ctx.globalAlpha = clamp(0.5 * E, 0, 0.85)
           blob(green, inner.x, inner.y, inner.rx, inner.ry)
+          // wide, low-alpha bloom so the glow falls off smoothly up the figure
+          ctx.globalAlpha = clamp(0.07 * E, 0, 0.2)
+          blob(green, cx, geo.circleCy - geo.Sc * 0.1, S * 0.9, S * 0.8)
           ctx.globalAlpha = clamp(0.13 * E, 0, 0.35)
-          blob(green, cx, geo.stageCy - S * 0.15, S * 0.62, S * 0.5)
+          blob(green, cx, geo.circleCy, geo.Sc * 0.75, geo.Sc * 0.6)
           ctx.globalAlpha = clamp(0.17 * E, 0, 0.4)
           blob(green, cx, hy - h * 0.08, w * 0.3, h * 0.26)
           ctx.globalAlpha = clamp(0.2 * E, 0, 0.45)
