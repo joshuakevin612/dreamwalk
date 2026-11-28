@@ -34,7 +34,7 @@ export const FateSchema = z.enum(FATES)
 export type ModelKind = 'teaser' | 'vision'
 
 const DEFAULT_MODELS: Record<ModelKind, string> = {
-  teaser: 'openai/gpt-oss-20b',
+  teaser: 'openai/gpt-oss-120b',
   vision: 'openai/gpt-oss-120b',
 }
 const MAX_TOKENS: Record<ModelKind, number> = { teaser: 4000, vision: 6000 }
