@@ -24,34 +24,54 @@ Fill in an entry after every Kiro session (3 lines is enough). At the end, copy 
 
 ## Judges' questions
 
+Drafted by Claude from what is in the repo and this log. Lines marked **[you]** need your own answer.
+
 ### Kiro IDE vs Kiro CLI
-Which did I use, for what, and why? Did I try the CLI at all? What was better in each?
+All Kiro work so far ran through **Kiro CLI** (v3.5.0, then v3.7.0), headless, driven by Claude Code: the prompt went in on stdin, with only `fs_read,fs_write` trusted. Claude ran the tests and sent failures back with `--resume`. Spec mode (`--mode spec`) wrote requirements, design and tasks well. It could not execute tasks headless, because that needs the IDE's Tasks panel, so implementation ran in normal mode with `--resume`. Throttling ("too many requests") and hangs happened on one run and were handled by retrying. **[you]** Add anything you did in the Kiro IDE.
 
 ### Custom agents
-Did I create any custom agent? What job did it do, and what changed because of it?
+None. `.kiro/agents/` is empty.
 
 ### Agent hooks
-Which hooks did I build (see .kiro/hooks/)? What triggered them, and what did they catch or save me?
+None. There is no `.kiro/hooks/` folder.
 
 ### Spec-driven development vs vibe coding
-Which parts did I build with specs and which with vibe chat? What did the requirements, design and tasks files give me that a quick prompt would not?
+- **Specs:** `wheel-angle` (pointer position to wedge index; the contract the whole UI depends on) and `death-score` (a deterministic 0–100 score with verdict bands).
+- **Normal-mode ("vibe") prompts:** the steering-doc update after the provider switch.
+- **Everything else** (visuals, `/api` backend, integration, export) was built by Claude Code, not Kiro.
+- **What the spec format gave:**
+  - Exact signatures that the UI and backend could code against before the code existed.
+  - Numbered worked examples. These exposed a real contradiction: example 7.2 (365 days, "Fading") disagreed with the band rule (a score of 20 is "Stirring"). It was caught by checking the examples against the math, and Kiro fixed it in a second pass.
 
 ### Steering docs
-Which steering files did I write (product, tech, structure, design-system, voice, architecture)? How did they change Kiro's output?
+Six files in `.kiro/steering/`: `product`, `tech`, `structure`, `design-system`, `voice`, `architecture`.
+- `voice.md` defined the narrator rules: short sentences, no "I", no exclamation marks, numbers over impressions. The LLM system prompt in `api/_lib/prompts.ts` restates them.
+- `architecture.md` fixed the hook contract (`angleToWedge`, `useWheelAngle`) that Kiro implemented and the UI consumes.
+- Kiro updated `architecture.md`, `tech.md` and `structure.md` itself on 2026-11-28, when the LLM provider moved from Anthropic to Groq and the work split had changed.
 
 ### MCP
-Which MCP server(s) did I connect (fetch via uv)? What did I do with it, and did it help?
+None configured in this repo.
 
 ### Property-based testing
-Which properties did I test with fast-check (wheel angles, deathScore, validator, export round trip)? Did any test find a bug I would have missed?
+fast-check, in `src/wheel/angleToWedge.test.ts` and `src/analysis/deathScore.test.ts`.
+- **Wheel:** properties over random pointer positions, including rotational adjacency.
+  - The rotational-adjacency property **fails intermittently**, with counterexample `[3, 0.01, 10, 2.999999999999993]`. That's a real floating-point edge case exactly on a wedge boundary, the kind of bug example tests miss. It is not fixed yet.
+  - The first run also failed because fast-check v4 rejects non-32-bit `fc.float` bounds; Kiro switched to `fc.double`.
+- **Death score:** score always an integer in [0, 100]; verdict always matches its band; monotonic in days dead (saturating at 1095); archiving never lowers the score; deterministic under repetition. Plus the spec's worked examples and the band boundaries.
 
 ### Kiro powers
-Did I use any Kiro power? Which one, and what did it add?
+None used.
 
 ---
 
 ## Other tools used
-Note honestly that the visual layer (spell-circle SVG, sorcerer art and animation, embers, sound) was built with Claude, against the hook contract in the architecture steering file, while Kiro built the logic, backend and tests from specs. Mention any other tool (Vercel, GitHub CLI, etc.) too.
+- **Claude Code** (Claude Opus as lead, with Sonnet subagents) built the visual layer, the `/api` backend, the front-end integration and the markdown export. It also ran Kiro CLI headless and verified every Kiro result by running the tests itself. It never hand-edited Kiro-owned files (`.kiro/`, `src/wheel/`, `src/analysis/`).
+- **Groq** (free tier, `openai/gpt-oss-120b`) generates the teasers and visions. The deterministic stats and death score never come from the model, and a guard retries if the model invents numbers.
+- **GitHub REST API** for repo facts.
+- **Vercel** for hosting and the serverless functions.
+- **GitHub CLI** to create the repo.
+- **Blender**, plus Python scripts in `scripts/`, rendered the chamber's light plates. Pillow, numpy and scipy cut out the sorcerer images.
+- **Art:** the sorcerer images are original and user-generated.
 
 ---
 
@@ -68,3 +88,9 @@ Note honestly that the visual layer (spell-circle SVG, sorcerer art and animatio
 - **Rounds:** 1 initial prompt and 1 follow-up prompt (retried 3 times because of the throttle). There were no test-failure fix rounds.
 - **Verification (run by Claude):** `npx vitest run src/analysis` gives 15/15 passing. `npm run build` (tsc and vite) passes.
 - Claude did not edit anything under `.kiro/` or `src/analysis/`.
+
+### Entry: 2026-11-28 (steering update, run by Claude Code via a subagent through Kiro CLI)
+- **What I asked Kiro:** Claude Code (through a subagent) ran Kiro CLI headless (`kiro-cli chat --no-interactive --trust-tools=fs_read,fs_write`, normal mode, prompt on stdin). The prompt said the LLM provider moved from Anthropic to Groq (`groq-sdk`, `openai/gpt-oss-120b`, zod-validated JSON), that the work split was out of date (Kiro wrote the steering docs, the wheel-angle and death-score specs, code and tests; Claude Code built the visual layer, the `/api` backend, front-end integration and markdown export), that analyze feeds `deathScore` into the prompts with a numbers guard that retries, and to scan all steering docs for other stale facts. It told Kiro to confirm each fact against the code.
+- **What happened:** Kiro read the code and edited the files itself on the first run. There was no throttling and no retry.
+- **Result:** Kiro updated `architecture.md` (stack, secrets table, API functions, numbers guard, work split), `tech.md` (provider, env vars, dependencies, Kiro CLI version) and `structure.md` (current file tree, removed the placeholder and stale notes). `design-system.md` was checked and left unchanged. The hook contract, IP rule and voice rules were not touched.
+- **Verification (run by Claude):** Claude read the diff and checked the new file tree, the 503 behaviour and the retry logic against the code. Claude did not edit anything under `.kiro/`.

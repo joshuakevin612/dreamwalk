@@ -8,7 +8,7 @@ inclusion: always
 
 - **Frontend:** Vite + React + TypeScript, plain CSS, SVG for visuals
 - **Backend:** Vercel serverless functions in `/api`
-- **LLM:** Anthropic API
+- **LLM:** Groq free tier (`groq-sdk`), model `openai/gpt-oss-120b` for both teasers and visions; JSON-schema output validated with zod
 - **Tests:** Vitest + fast-check (property-based testing)
 
 ## Secrets rule
@@ -17,28 +17,30 @@ API keys live **only** on the server in environment variables. Never in client c
 
 | Variable | Value |
 |---|---|
-| `ANTHROPIC_API_KEY` | Anthropic API key |
-| `GITHUB_TOKEN` | GitHub personal access token |
-| `ANTHROPIC_MODEL_VISION` | `claude-sonnet-5-5` |
-| `ANTHROPIC_MODEL_TEASER` | `claude-haiku-5-5` |
+| `GROQ_API_KEY` | Groq API key (free tier, console.groq.com) |
+| `GITHUB_TOKEN` | GitHub personal access token (optional, raises rate limit) |
+| `GROQ_MODEL_VISION` | Model for full wedge visions (default: `openai/gpt-oss-120b`) |
+| `GROQ_MODEL_TEASER` | Model for fast 6-wedge teasers (default: `openai/gpt-oss-120b`) |
 
-Server code reads model names from these env vars. They are never hard-coded in source.
+Server code reads model names from these env vars. They are never hard-coded in source. Without `GROQ_API_KEY`, the LLM endpoints return 503 and the front-end falls back to mock text.
 
 ## API functions (`/api`)
 
 | Function | Responsibility |
 |---|---|
-| `analyze` | Calls GitHub REST API; returns repo stats (days dead, star count, last commit) |
-| `teasers` | One fast model call (`ANTHROPIC_MODEL_TEASER`) that returns all 6 wedge teasers |
-| `vision` | One full model call (`ANTHROPIC_MODEL_VISION`) for a single selected wedge; returns JSON with narrative and steps |
+| `analyze` | Calls GitHub REST API; returns repo stats (days dead, star count, last commit). The death score from `src/analysis/deathScore.ts` is computed here and fed into the LLM prompts. |
+| `teasers` | One Groq call (`GROQ_MODEL_TEASER`, `reasoning_effort: low`) that returns all 6 wedge teasers as JSON validated by zod |
+| `vision` | One Groq call (`GROQ_MODEL_VISION`, `reasoning_effort: medium`) for a single selected wedge; returns JSON with opening, steps, risks, and effort estimate |
+
+`api/_lib/numbers.ts` guards both LLM calls: any number ≥ 100 in the output must appear in the repo data that was sent in. If invented numbers are found the call is retried once; on the second attempt the answer is kept rather than discarded.
 
 ## Work split
 
-**Kiro** builds all logic and backend from specs: wheel math, death-score heuristics, property-based tests, `/api` functions, hooks.
+**Kiro** wrote the steering docs, the `wheel-angle` spec with `src/wheel/angleToWedge.ts`, `src/wheel/useWheelAngle.ts`, and their property-based tests, and the `death-score` spec with `src/analysis/deathScore.ts` and its property-based tests.
 
-**Claude** builds the visual layer: spell-circle SVG, sorcerer art and animation, embers, sound. Claude works against the hook contract below and does not change it without asking the user.
+**Claude Code** built the visual layer (chamber rendering, sorcerer, spell circle, candles, fog, haze, grain), the `/api` backend (`analyze`, `teasers`, `vision`, `api/_lib/`), front-end integration, and markdown export.
 
-Do not cross this boundary. Do not ask Claude to write logic, and do not hand-write Kiro-owned files.
+Kiro-owned files are `.kiro/`, `src/wheel/`, and `src/analysis/`. Claude must not hand-edit those files. If a Kiro-owned file needs a change, send it back to Kiro rather than editing it directly.
 
 ## Hook contract
 
