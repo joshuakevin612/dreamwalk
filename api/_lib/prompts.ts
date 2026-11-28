@@ -71,7 +71,18 @@ export function repoDataBlock(a: RepoAnalysis): string {
 export function teasersUserPrompt(a: RepoAnalysis): string {
   return `${repoDataBlock(a)}
 
-Write one teaser for each of the six fates for this repository. Each teaser is one or two sentences, in the sorcerer's voice, previewing what that fate would mean for THIS repo and grounded in its actual stats (days dead, stars, last commit message, language, manifests). Do not repeat the fate name as a heading. Return one field per fate.`
+Write one teaser for each of the six fates for this repository. A teaser is what the sorcerer mutters over the grave when the reader hovers that fate. It is NOT a plan and NOT a list of steps.
+
+Rules for each teaser:
+- One or two short sentences, present tense, max 30 words.
+- First a hard fact from the data (a number, the last commit message in quotes, the language, a manifest file name). Then one dry observation about what this fate would mean for this repo.
+- Use a different fact or angle for each of the six, so they do not repeat each other.
+- Only numbers, dates, versions and file names that appear in <repo_data>. Never invent a version number or release.
+- Do not start with the fate name and do not use future tense like "will be".
+
+Example of the right shape (for a different repo): "1,284 people starred it. Nobody answered the issues. Archive it with a note and let it rest."
+
+Return one field per fate.`
 }
 
 export function visionUserPrompt(a: RepoAnalysis, fate: Fate): string {

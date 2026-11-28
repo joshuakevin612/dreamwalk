@@ -220,3 +220,10 @@
 @media (prefers-reduced-motion: reduce) {
   .hud, .teaser, .vision { animation: none; }
 }
+
+.vision__detail code {
+  color: #3cff8f;
+  background: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.95em;
+}

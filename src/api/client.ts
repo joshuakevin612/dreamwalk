@@ -44,10 +44,62 @@ const post = (body: unknown, signal?: AbortSignal): RequestInit => ({
 export const analyzeRepo = (repo: string, signal?: AbortSignal) =>
   request<RepoAnalysis>(`/api/analyze?repo=${encodeURIComponent(repo)}`, { signal })
 
-export const fetchTeasers = async (analysis: RepoAnalysis, signal?: AbortSignal) =>
-  (await request<TeasersResponse>('/api/teasers', post({ analysis }, signal))).teasers
+const RATE_LIMIT_WAIT_MS = 3000
+
+/** Resolves after `ms`, or rejects with an AbortError if `signal` fires first. */
+function wait(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(new DOMException('Aborted', 'AbortError'))
+    const id = setTimeout(resolve, ms)
+    signal?.addEventListener('abort', () => {
+      clearTimeout(id)
+      reject(new DOMException('Aborted', 'AbortError'))
+    }, { once: true })
+  })
+}
+
+/** The free LLM tier rate-limits bursts: wait once and try again before giving up. */
+async function withRateLimitRetry<T>(run: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  try {
+    return await run()
+  } catch (e) {
+    if (!(e instanceof ApiFailure && e.code === 'rate_limited')) throw e
+    await wait(RATE_LIMIT_WAIT_MS, signal)
+    return run()
+  }
+}
+
+/** Successful LLM answers are kept for the browser session, so revisiting a repo costs no quota. */
+async function cached<T>(key: string, run: () => Promise<T>): Promise<T> {
+  const k = `dreamwalk:${key}`
+  try {
+    const hit = sessionStorage.getItem(k)
+    if (hit) return JSON.parse(hit) as T
+  } catch {
+    // storage unavailable or corrupt: just fetch
+  }
+  const value = await run()
+  try {
+    sessionStorage.setItem(k, JSON.stringify(value))
+  } catch {
+    // quota or privacy mode: skip caching
+  }
+  return value
+}
+
+const repoKey = (a: RepoAnalysis) => `${a.fullName}@${a.pushedAt}`
+
+export const fetchTeasers = (analysis: RepoAnalysis, signal?: AbortSignal) =>
+  cached(`teasers:${repoKey(analysis)}`, () =>
+    withRateLimitRetry(
+      async () => (await request<TeasersResponse>('/api/teasers', post({ analysis }, signal))).teasers,
+      signal,
+    ),
+  )
 
 export const fetchVision = (analysis: RepoAnalysis, fate: Fate, signal?: AbortSignal) =>
-  request<Vision>('/api/vision', post({ analysis, fate }, signal))
+  cached(`vision:${fate}:${repoKey(analysis)}`, () =>
+    withRateLimitRetry(() => request<Vision>('/api/vision', post({ analysis, fate }, signal)), signal),
+  )
 
 export const isAbort = (e: unknown) => e instanceof DOMException && e.name === 'AbortError'

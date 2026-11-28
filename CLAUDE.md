@@ -43,7 +43,7 @@ Known issue: `angleToWedge.test.ts` "Property 3 — rotational adjacency" fails 
 - The Sorcerer maps `angleDeg` to an image: up-left, up and up-right use `up`; down-left, down and down-right use `down`; left and right use their own images; idle uses `front`; before wake-up it shows `dormant`. Reduced motion is handled through `usePrefersReducedMotion`.
 - `SpellCircle` wedge labels are green engraved caps set along the arc. The wedge dividers are faint at rest, and a slow light pulse runs along them every ~9s (off under reduced motion).
 - `src/mock/visions.ts` holds per-wedge mock teasers and steps until the backend exists.
-- Planned backend: Vercel serverless functions in `/api`, with keys only on the server. Env var names are in `.env.example`: `ANTHROPIC_API_KEY`, `GITHUB_TOKEN`, `ANTHROPIC_MODEL_VISION`, `ANTHROPIC_MODEL_TEASER`.
+- Backend: Vercel serverless functions in `/api` (`analyze`, `teasers`, `vision`), with keys only on the server. `npm run dev` serves them through a dev-only plugin in `vite.config.ts`. LLM provider is **Groq** (`groq-sdk`, free tier; the user has no Anthropic key) via `api/_lib/llm.ts`, using JSON-schema output validated with zod. Env vars are in `.env.example`: `GROQ_API_KEY`, `GROQ_MODEL_TEASER`, `GROQ_MODEL_VISION` (default `openai/gpt-oss-20b` / `openai/gpt-oss-120b`), `GITHUB_TOKEN`. Without a key the LLM endpoints return 503 and the front-end falls back to mock text.
   - Keep the deterministic heuristics (days dead, death score) separate from the LLM narrative.
   - Kiro owns `src/analysis/deathScore.ts` if that optional spec is done.
 

@@ -1,8 +1,8 @@
-import Anthropic from '@anthropic-ai/sdk'
-import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
+import Groq from 'groq-sdk'
 import { z } from 'zod'
 import { FATES } from '../../src/shared/types'
 import { fail, MESSAGES } from './http'
+import { inventedNumbers, textOf } from './numbers'
 import { SYSTEM_PROMPT } from './prompts'
 
 const num = z.number()
@@ -33,12 +33,18 @@ export const FateSchema = z.enum(FATES)
 
 export type ModelKind = 'teaser' | 'vision'
 
-/** Returns the configured client + model, or a 503 Response. */
-export function configure(kind: ModelKind): { client: Anthropic; model: string } | Response {
-  const apiKey = process.env.ANTHROPIC_API_KEY
-  const model = kind === 'teaser' ? process.env.ANTHROPIC_MODEL_TEASER : process.env.ANTHROPIC_MODEL_VISION
-  if (!apiKey || !model) return fail('not_configured', MESSAGES.not_configured)
-  return { client: new Anthropic({ apiKey }), model }
+const DEFAULT_MODELS: Record<ModelKind, string> = {
+  teaser: 'openai/gpt-oss-20b',
+  vision: 'openai/gpt-oss-120b',
+}
+const MAX_TOKENS: Record<ModelKind, number> = { teaser: 2000, vision: 4000 }
+
+/** Returns the configured client + model, or a 503 Response. Only the key is required. */
+export function configure(kind: ModelKind): { client: Groq; model: string } | Response {
+  const apiKey = process.env.GROQ_API_KEY
+  if (!apiKey) return fail('not_configured', MESSAGES.not_configured)
+  const fromEnv = kind === 'teaser' ? process.env.GROQ_MODEL_TEASER : process.env.GROQ_MODEL_VISION
+  return { client: new Groq({ apiKey, timeout: 25_000, maxRetries: 0 }), model: fromEnv || DEFAULT_MODELS[kind] }
 }
 
 export async function readJson(request: Request): Promise<unknown | undefined> {
@@ -49,29 +55,42 @@ export async function readJson(request: Request): Promise<unknown | undefined> {
   }
 }
 
-/** Runs a structured-output call; returns parsed data or an error Response. */
+/** Runs a JSON-schema call (one retry on bad output); returns parsed data or an error Response. */
 export async function generate<S extends z.ZodType>(
-  client: Anthropic,
+  client: Groq,
   model: string,
   schema: S,
   user: string,
   effort: 'low' | 'medium',
 ): Promise<{ data: z.infer<S> } | Response> {
-  try {
-    const response = await client.messages.parse({
-      model,
-      max_tokens: 16000,
-      system: SYSTEM_PROMPT,
-      messages: [{ role: 'user', content: user }],
-      output_config: { format: zodOutputFormat(schema), effort },
-    })
-    if (response.stop_reason === 'refusal' || !response.parsed_output) {
-      return fail('upstream', MESSAGES.upstream)
+  const jsonSchema = z.toJSONSchema(schema) as Record<string, unknown>
+  delete jsonSchema.$schema
+  const kind: ModelKind = effort === 'low' ? 'teaser' : 'vision'
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await client.chat.completions.create({
+        model,
+        max_completion_tokens: MAX_TOKENS[kind],
+        reasoning_effort: effort,
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: user },
+        ],
+        response_format: { type: 'json_schema', json_schema: { name: 'result', strict: false, schema: jsonSchema } },
+      })
+      const content = response.choices[0]?.message?.content
+      if (!content) continue
+      const parsed = schema.safeParse(JSON.parse(content))
+      if (parsed.success) {
+        // Invented stats get one retry; on the last attempt the answer is kept rather than lost.
+        const invented = inventedNumbers(textOf(parsed.data), user)
+        if (invented.length === 0 || attempt === 1) return { data: parsed.data }
+      }
+    } catch (err) {
+      if (err instanceof Groq.RateLimitError) return fail('rate_limited', MESSAGES.rate_limited)
+      // Malformed JSON or a schema-validation 400: retry once. Any API/network error: give up.
+      if (!(err instanceof SyntaxError || err instanceof Groq.BadRequestError)) return fail('upstream', MESSAGES.upstream)
     }
-    return { data: response.parsed_output as z.infer<S> }
-  } catch (err) {
-    if (err instanceof Anthropic.RateLimitError) return fail('rate_limited', MESSAGES.rate_limited)
-    if (err instanceof Anthropic.APIError) return fail('upstream', MESSAGES.upstream)
-    return fail('upstream', MESSAGES.upstream)
   }
+  return fail('upstream', MESSAGES.upstream)
 }

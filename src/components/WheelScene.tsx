@@ -10,6 +10,11 @@ import { FRONT_POSE, poseFromAngle } from './Sorcerer'
 import SpellCircle from './SpellCircle'
 import './WheelScene.css'
 
+/** Renders `backtick` spans from the LLM as <code>; everything else stays plain text. */
+function withCode(text: string) {
+  return text.split(/`([^`]+)`/).map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part))
+}
+
 const WEDGE_SPAN = 360 / VISIONS.length
 
 const SLOW_TEASER = 'The dead are slow to speak.'
@@ -162,7 +167,7 @@ export default function WheelScene({ repo, analysis: state, onBack, onPose, onFl
                   {vision.steps.map((s) => (
                     <li key={s.title}>
                       <span className="vision__step">{s.title}</span>
-                      {s.detail && <span className="vision__detail">{s.detail}</span>}
+                      {s.detail && <span className="vision__detail">{withCode(s.detail)}</span>}
                     </li>
                   ))}
                 </ol>
