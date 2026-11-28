@@ -51,6 +51,8 @@ wedgeIndex = floor((angleDeg + wedgeSize / 2) / wedgeSize) % wedges
 
 Adding `wedgeSize / 2` rotates the grid so wedge 0's left boundary sits at 0°, then `% wedges` wraps the final wedge cleanly.
 
+**Boundary ownership:** An angle exactly on a wedge boundary (a multiple of `wedgeSize` offset by `wedgeSize/2` from 0°) belongs to the **higher-indexed** wedge. This is a direct consequence of `floor` semantics — the boundary value itself is the first integer input to `floor`, so it rounds to the ceiling wedge, not the floor wedge. For example, with `wedges=6`, the boundary at exactly 30° belongs to wedge 1, not wedge 0. This is a deterministic, consistent rule; no special casing is required.
+
 ### useWheelAngle — React hook
 
 **State**

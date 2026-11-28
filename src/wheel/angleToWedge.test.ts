@@ -16,7 +16,18 @@ function polar(angleDeg: number, distance: number): { dx: number; dy: number } {
   }
 }
 
-/** Rotate a point (dx, dy) clockwise by deltaAngleDeg degrees. */
+/** Rotate a point (dx, dy) clockwise by deltaAngleDeg degrees.
+ *
+ * Angle convention: 0° = up, increasing clockwise, dy positive down (screen coords).
+ * To advance the screen-CW angle by +δ, the correct matrix is:
+ *   dx' = dx·cos(δ) − dy·sin(δ)
+ *   dy' = dx·sin(δ) + dy·cos(δ)
+ *
+ * Derivation: polar(θ, r) = (sin(θ)·r, −cos(θ)·r).  Applying the formula:
+ *   dx' = sin(θ)·r·cos(δ) − (−cos(θ)·r)·sin(δ) = r·sin(θ+δ)
+ *   dy' = sin(θ)·r·sin(δ) + (−cos(θ)·r)·cos(δ) = −r·cos(θ+δ)
+ * which equals polar(θ+δ, r). ✓
+ */
 function rotateClockwise(
   dx: number,
   dy: number,
@@ -25,11 +36,9 @@ function rotateClockwise(
   const rad = (deltaAngleDeg * Math.PI) / 180
   const cos = Math.cos(rad)
   const sin = Math.sin(rad)
-  // Screen-coord clockwise rotation: x' = x*cos + y*sin, y' = -x*sin + y*cos
-  // (y is positive down, so clockwise rotation is the standard rotation with flipped sign)
   return {
-    dx: dx * cos + dy * sin,
-    dy: -dx * sin + dy * cos,
+    dx: dx * cos - dy * sin,
+    dy: dx * sin + dy * cos,
   }
 }
 

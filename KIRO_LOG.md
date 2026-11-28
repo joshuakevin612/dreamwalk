@@ -30,10 +30,14 @@ Drafted by Claude from what is in the repo and this log. Lines marked **[you]** 
 All Kiro work so far ran through **Kiro CLI** (v3.5.0, then v3.7.0), headless, driven by Claude Code: the prompt went in on stdin, with only `fs_read,fs_write` trusted. Claude ran the tests and sent failures back with `--resume`. Spec mode (`--mode spec`) wrote requirements, design and tasks well. It could not execute tasks headless, because that needs the IDE's Tasks panel, so implementation ran in normal mode with `--resume`. Throttling ("too many requests") and hangs happened on one run and were handled by retrying. **[you]** Add anything you did in the Kiro IDE.
 
 ### Custom agents
-None. `.kiro/agents/` is empty.
+One: `.kiro/agents/dreamwalk-logic.json`, written by Kiro. It is scoped to the Kiro-owned logic (`src/wheel/`, `src/analysis/`, `.kiro/specs/`), loads the steering docs as resources, may write only to those paths, and denies `rm`. It was used (`--v3 --agent dreamwalk-logic`) to fix the flaky wheel test.
 
 ### Agent hooks
-None. There is no `.kiro/hooks/` folder.
+Written by Kiro, and validated with `kiro-cli agent validate`:
+- In the custom agent: `run-logic-tests` (PostToolUse on writes) and `tests-on-stop` (Stop). Both run `npx vitest run src/wheel src/analysis`, so Kiro checks its own work.
+- `.kiro/hooks/logic-tests-on-save.json`: a PostFileSave hook that runs the same tests when a file in those folders is saved in the IDE.
+
+Honest caveat: in headless CLI runs it was not demonstrated that the hook output reached Kiro, and Kiro then hit its monthly usage limit. **[you]** If you open the repo in the Kiro IDE, save a file in `src/analysis/` and note whether the hook runs.
 
 ### Spec-driven development vs vibe coding
 - **Specs:** `wheel-angle` (pointer position to wedge index; the contract the whole UI depends on) and `death-score` (a deterministic 0–100 score with verdict bands).
@@ -54,9 +58,7 @@ None configured in this repo.
 
 ### Property-based testing
 fast-check, in `src/wheel/angleToWedge.test.ts` and `src/analysis/deathScore.test.ts`.
-- **Wheel:** properties over random pointer positions, including rotational adjacency.
-  - The rotational-adjacency property **fails intermittently**, with counterexample `[3, 0.01, 10, 2.999999999999993]`. That's a real floating-point edge case exactly on a wedge boundary, the kind of bug example tests miss. It is not fixed yet.
-  - The first run also failed because fast-check v4 rejects non-32-bit `fc.float` bounds; Kiro switched to `fc.double`.
+- **Wheel:** properties over random pointer positions, including rotational adjacency. That property **failed intermittently** (counterexample `[3, 0.01, 10, 2.999999999999993]`). Kiro traced it to the test helper `rotateClockwise`, which rotated counter-clockwise in screen coordinates. Kiro fixed the matrix and wrote down in the spec that an angle exactly on a boundary belongs to the higher wedge. Claude then checked numerically: the old helper broke adjacency in 90% of the sampled points, and the fixed one in none. The fixed suite then passed 25 of 25 runs. Why the old test only failed on some runs, not every run, was not investigated. The first run had also failed because fast-check v4 rejects non-32-bit `fc.float` bounds; Kiro switched to `fc.double`.
 - **Death score:** score always an integer in [0, 100]; verdict always matches its band; monotonic in days dead (saturating at 1095); archiving never lowers the score; deterministic under repetition. Plus the spec's worked examples and the band boundaries.
 
 ### Kiro powers
@@ -94,3 +96,13 @@ None used.
 - **What happened:** Kiro read the code and edited the files itself on the first run. There was no throttling and no retry.
 - **Result:** Kiro updated `architecture.md` (stack, secrets table, API functions, numbers guard, work split), `tech.md` (provider, env vars, dependencies, Kiro CLI version) and `structure.md` (current file tree, removed the placeholder and stale notes). `design-system.md` was checked and left unchanged. The hook contract, IP rule and voice rules were not touched.
 - **Verification (run by Claude):** Claude read the diff and checked the new file tree, the 503 behaviour and the retry logic against the code. Claude did not edit anything under `.kiro/`.
+
+### Entry: 2026-11-28 (custom agent + hook, run by Claude Code via a subagent through Kiro CLI)
+- **What I asked Kiro:** Claude Code (through a subagent) read the Kiro docs and `kiro-cli agent --help`, then ran Kiro CLI headless (`kiro-cli chat --no-interactive --trust-tools=fs_read,fs_write`, prompt on stdin) to create a project custom agent and a hook that runs the Kiro-owned tests, and then to use that agent to fix a flaky test.
+- **What Kiro created:** `.kiro/agents/dreamwalk-logic.json` (scoped to `src/wheel/`, `src/analysis/`, `.kiro/specs/`; steering docs as resources; write permission limited to those paths; two hooks, `run-logic-tests` on `PostToolUse` with matcher `write`, and `tests-on-stop` on `Stop`, both running `npx vitest run src/wheel src/analysis` with a 120 s timeout) and `.kiro/hooks/logic-tests-on-save.json` (a `PostFileSave` hook with a path regex for the same three folders, same command).
+- **Retry:** Kiro's first draft used the wrong keys (`resources` as objects, `permissions.rules` with `tool`/`resource`, an object `matcher`). `kiro-cli agent validate` rejected it ("missing field `type`"). Claude sent the error and the docs' correct shapes back and Kiro rewrote the files. Validation then passed (exit 0). Kiro could not run the validator itself because shell is blocked in non-interactive mode.
+- **Flaky test, before:** `npx vitest run src/wheel` failed 4 of 8 runs ("Property 3 — rotational adjacency", counterexample `[3, 0.01, 10, 2.999999999999993]`).
+- **Fix:** run with `--v3 --agent dreamwalk-logic --trust-workspace`. (Without `--v3` the CLI said the agent was not found.) Kiro decided the defect was in the test helper `rotateClockwise` in `src/wheel/angleToWedge.test.ts`, which rotated counter-clockwise in screen coordinates (it gave `polar(theta - delta)`, so the index went down by one instead of up), and gave a derivation. It corrected the matrix, and clarified boundary ownership (an angle exactly on a boundary belongs to the higher wedge) in `.kiro/specs/wheel-angle/requirements.md` (1.3 and 3.3) and `design.md`. `src/wheel/angleToWedge.ts` was not changed, so the hook contract is unchanged.
+- **Flaky test, after (run by Claude):** `npx vitest run src/wheel` failed 0 of 10 runs. Full `npx vitest run` gives 50/50 passing and `npm run build` passes.
+- **Did the hook fire?** Not demonstrated. In the headless run Kiro reported that it saw no test output injected after its writes and that shell execution was blocked. Its own attempts to run tests were denied for lack of shell trust. I tried a probe run with `run_command` trusted, but Kiro returned "monthly usage limit reached", so the hook behavior is unverified. The agent file validates, but whether `PostToolUse` output reaches the model is not confirmed (the docs do not say).
+- Claude did not edit anything under `.kiro/` or `src/wheel/`.

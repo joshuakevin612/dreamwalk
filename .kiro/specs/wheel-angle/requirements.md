@@ -25,7 +25,8 @@ THEN it returns `wedgeIndex: null`.
 GIVEN a point outside the dead zone,
 WHEN angleToWedge is called with `wedges` N,
 THEN it returns a `wedgeIndex` in [0, N) corresponding to the angular sector the point falls in,
-AND wedge 0 is centered at 0° (straight up), covering ±(180/N)° around it.
+AND wedge 0 is centered at 0° (straight up), covering ±(180/N)° around it,
+AND an angle exactly on a wedge boundary belongs to the higher-indexed wedge (floor semantics: the boundary is the open end of the lower wedge and the closed start of the upper wedge).
 
 #### 1.4 Angle range
 
@@ -119,8 +120,9 @@ THEN `wedgeIndex` is null.
 #### 3.3 Property: rotational adjacency
 
 GIVEN a point in wedge K outside the dead zone,
-WHEN it is rotated exactly 360/N degrees clockwise,
-THEN the result lands in wedge (K + 1) mod N.
+WHEN it is rotated exactly 360/N degrees clockwise (screen-clockwise: 0°=up, angle increases CW, dy positive down),
+THEN the result lands in wedge (K + 1) mod N,
+EXCEPT when the original or rotated point falls exactly on a wedge boundary (boundary ownership follows floor semantics, so the property is stated for points strictly interior to their wedge).
 
 #### 3.4 Property: scale invariance
 

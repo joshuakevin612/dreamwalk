@@ -8,7 +8,9 @@ Dreamwalk: a Kiroween 2026 hackathon entry (Devpost, Resurrection category). The
 
 Status: front-end prototype with mock data. The backend (GitHub analysis, LLM visions) and export are not built yet.
 
-Known issue: `angleToWedge.test.ts` "Property 3 — rotational adjacency" fails intermittently. It's a float edge case at a wedge boundary (counterexample `[3, 0.01, 10, 2.999999999999993]`). It's in Kiro-owned code, so send it back to Kiro rather than fixing it by hand.
+The former flaky wheel test (Property 3, rotational adjacency) was fixed by Kiro on 2026-11-28: the test helper `rotateClockwise` rotated the wrong way. 0 failures in 25 runs since.
+
+Kiro has a custom agent `.kiro/agents/dreamwalk-logic.json` (test hooks on PostToolUse/Stop) and an IDE hook `.kiro/hooks/logic-tests-on-save.json`. Using `--agent` needs `--v3 --trust-workspace`. Whether the hooks fire headless is unverified. Kiro hit its monthly usage limit on 2026-11-28, so further Kiro runs may fail until it resets.
 
 ## Commands
 

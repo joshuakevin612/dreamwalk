@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "logic-tests-on-save",
+      "description": "Run the wheel-angle and death-score Vitest suite whenever a file under src/wheel/, src/analysis/, or .kiro/specs/ is saved.",
+      "trigger": "PostFileSave",
+      "matcher": "(src[\\/]wheel[\\/]|src[\\/]analysis[\\/]|\\.kiro[\\/]specs[\\/])",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run src/wheel src/analysis"
+      },
+      "timeout": 120,
+      "enabled": true
+    }
+  ]
+}
