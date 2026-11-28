@@ -37,7 +37,7 @@ const DEFAULT_MODELS: Record<ModelKind, string> = {
   teaser: 'openai/gpt-oss-20b',
   vision: 'openai/gpt-oss-120b',
 }
-const MAX_TOKENS: Record<ModelKind, number> = { teaser: 2000, vision: 4000 }
+const MAX_TOKENS: Record<ModelKind, number> = { teaser: 4000, vision: 6000 }
 
 /** Returns the configured client + model, or a 503 Response. Only the key is required. */
 export function configure(kind: ModelKind): { client: Groq; model: string } | Response {

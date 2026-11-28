@@ -58,13 +58,13 @@ function wait(ms: number, signal?: AbortSignal): Promise<void> {
   })
 }
 
-/** The free LLM tier rate-limits bursts: wait once and try again before giving up. */
+/** The free LLM tier rate-limits bursts and the small model is occasionally malformed: try once more before giving up. */
 async function withRateLimitRetry<T>(run: () => Promise<T>, signal?: AbortSignal): Promise<T> {
   try {
     return await run()
   } catch (e) {
-    if (!(e instanceof ApiFailure && e.code === 'rate_limited')) throw e
-    await wait(RATE_LIMIT_WAIT_MS, signal)
+    if (!(e instanceof ApiFailure && (e.code === 'rate_limited' || e.code === 'upstream'))) throw e
+    await wait(e.code === 'rate_limited' ? RATE_LIMIT_WAIT_MS : 300, signal)
     return run()
   }
 }
