@@ -1,4 +1,4 @@
-import type { ApiError } from '../../src/shared/types'
+import type { ApiError } from '../../src/shared/types.js'
 
 const STATUS: Record<ApiError['code'], number> = {
   bad_repo: 400,

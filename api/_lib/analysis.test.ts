@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildAnalysis, parseRepo } from './analysis'
+import { buildAnalysis, parseRepo } from './analysis.js'
 
 describe('parseRepo', () => {
   it.each([

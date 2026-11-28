@@ -1,4 +1,4 @@
-import type { RepoAnalysis } from '../../src/shared/types'
+import type { RepoAnalysis } from '../../src/shared/types.js'
 
 export interface ParsedRepo {
   owner: string

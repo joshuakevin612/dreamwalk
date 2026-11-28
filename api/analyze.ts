@@ -1,5 +1,5 @@
-import { buildAnalysis, parseRepo } from './_lib/analysis'
-import { fail, json } from './_lib/http'
+import { buildAnalysis, parseRepo } from './_lib/analysis.js'
+import { fail, json } from './_lib/http.js'
 
 
 function headers(accept = 'application/vnd.github+json'): Record<string, string> {

@@ -1,9 +1,9 @@
 import Groq from 'groq-sdk'
 import { z } from 'zod'
-import { FATES } from '../../src/shared/types'
-import { fail, MESSAGES } from './http'
-import { inventedNumbers, textOf } from './numbers'
-import { SYSTEM_PROMPT } from './prompts'
+import { FATES } from '../../src/shared/types.js'
+import { fail, MESSAGES } from './http.js'
+import { inventedNumbers, textOf } from './numbers.js'
+import { SYSTEM_PROMPT } from './prompts.js'
 
 const num = z.number()
 export const AnalysisSchema = z.object({

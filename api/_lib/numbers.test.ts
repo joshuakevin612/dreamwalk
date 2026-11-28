@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { inventedNumbers, textOf } from './numbers'
+import { inventedNumbers, textOf } from './numbers.js'
 
 const source = 'Stars: 25475\nForks: 3132\nOpen issues: 145\nDays dead: 2481\nCreated: 2011-01-23'
 

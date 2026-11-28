@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import type { Vision } from '../src/shared/types'
-import { fail, json, MESSAGES } from './_lib/http'
-import { AnalysisSchema, FateSchema, configure, generate, readJson } from './_lib/llm'
-import { visionUserPrompt } from './_lib/prompts'
+import type { Vision } from '../src/shared/types.js'
+import { fail, json, MESSAGES } from './_lib/http.js'
+import { AnalysisSchema, FateSchema, configure, generate, readJson } from './_lib/llm.js'
+import { visionUserPrompt } from './_lib/prompts.js'
 
 const Body = z.object({ analysis: AnalysisSchema, fate: FateSchema })
 

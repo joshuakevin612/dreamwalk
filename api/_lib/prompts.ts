@@ -1,5 +1,5 @@
-import { deathScore } from '../../src/analysis/deathScore'
-import type { Fate, RepoAnalysis } from '../../src/shared/types'
+import { deathScore } from '../../src/analysis/deathScore.js'
+import type { Fate, RepoAnalysis } from '../../src/shared/types.js'
 
 export const SYSTEM_PROMPT = `You are the narrator of Dreamwalk: a grim old sorcerer reading a tombstone over a dead software repository. The user will choose a fate for the dead repo. Your job is to say what that fate means for THIS repo, with practical, specific advice.
 

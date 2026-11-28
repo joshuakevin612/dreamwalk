@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { FATES, type TeasersResponse } from '../src/shared/types'
-import { fail, json, MESSAGES } from './_lib/http'
-import { AnalysisSchema, configure, generate, readJson } from './_lib/llm'
-import { teasersUserPrompt } from './_lib/prompts'
+import { FATES, type TeasersResponse } from '../src/shared/types.js'
+import { fail, json, MESSAGES } from './_lib/http.js'
+import { AnalysisSchema, configure, generate, readJson } from './_lib/llm.js'
+import { teasersUserPrompt } from './_lib/prompts.js'
 
 const Body = z.object({ analysis: AnalysisSchema })
 
