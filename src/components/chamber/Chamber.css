@@ -68,7 +68,7 @@
   background:
     radial-gradient(ellipse 40% 34% at 50% 40%, rgba(0, 0, 0, 0.85), transparent 70%),
     radial-gradient(ellipse 50% 46% at 50% 38%, rgba(60, 255, 143, 0.2), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 50% 30%, rgba(200, 100, 30, 0.16), transparent 75%);
+    radial-gradient(ellipse 60% 40% at 50% 30%, rgba(200, 100, 30, 0.06), transparent 75%);
   opacity: 0.4;
   transition: opacity 1.4s ease 0.2s;
 }
@@ -79,8 +79,9 @@
 .fog__band { position: absolute; left: 0; right: 0; overflow: hidden; }
 .fog__band--low {
   bottom: 0;
-  height: 58%;
-  opacity: 0.92;
+  height: 52%;
+  opacity: 0.3;
+  transition: opacity 2s ease;
   -webkit-mask-image: linear-gradient(to top, #000 15%, transparent 100%);
   mask-image: linear-gradient(to top, #000 15%, transparent 100%);
 }
@@ -91,11 +92,12 @@
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40%, #000 60%, transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 40%, #000 60%, transparent);
 }
+.chamber--awake .fog__band--low { opacity: 0.42; }
 .fog--front {
   top: auto;
   height: 34%;
   bottom: 0;
-  opacity: 0.42;
+  opacity: 0.22;
   -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 100%);
   mask-image: linear-gradient(to top, #000 10%, transparent 100%);
 }
@@ -115,18 +117,17 @@
 
 /* Post-processing overlays */
 .chamber__warmth {
+  /* no colour wash: the room is lit only by its own light sources */
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse 60% 45% at 50% 78%, rgba(255, 150, 60, 0.18), transparent 70%),
-    linear-gradient(180deg, rgba(110, 20, 30, 0.1), rgba(0, 0, 0, 0) 55%);
-  mix-blend-mode: soft-light;
-  box-shadow: inset 7px 0 60px rgba(139, 26, 26, 0.22), inset -7px 0 60px rgba(11, 107, 58, 0.16);
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.7);
 }
 .chamber__vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 72% 70% at 50% 47%, transparent 30%, rgba(2, 1, 3, 0.4) 64%, rgba(1, 0, 1, 0.9) 100%);
+  background:
+    radial-gradient(ellipse 70% 68% at 50% 50%, transparent 34%, rgba(0, 0, 0, 0.45) 62%, rgba(0, 0, 0, 0.94) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 22%, transparent 84%, rgba(0, 0, 0, 0.5));
 }
 .grain {
   position: absolute;
@@ -148,6 +149,12 @@
 
 @media (max-width: 767px) {
   .fog__band--high { display: none; }
+  /* narrow screens: keep the side edges, where the moon pool and candles sit, out of the black */
+  .chamber__vignette {
+    background:
+      radial-gradient(ellipse 120% 64% at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.4) 70%, rgba(0, 0, 0, 0.9) 100%),
+      linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 22%, transparent 84%, rgba(0, 0, 0, 0.5));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -156,31 +163,14 @@
   .chamber__floorglow { transition: none; }
 }
 
-/* Haze: light shafts and candle smoke */
+/* Haze: thin candle smoke (the moonbeam lives in MoonCanvas) */
 .haze { position: absolute; inset: 0; overflow: hidden; mix-blend-mode: screen; }
-.haze__shaft {
-  position: absolute;
-  top: -10%;
-  width: 22vw;
-  height: 95%;
-  background: linear-gradient(to bottom, rgba(255, 170, 90, 0.2), rgba(255, 140, 70, 0.07) 55%, transparent 90%);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 45%, #000 55%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 45%, #000 55%, transparent);
-  filter: blur(14px);
-  transform-origin: 50% 0;
-  opacity: 0.55;
-  animation: shaft 16s ease-in-out infinite;
-}
-.haze__shaft--a { left: 12%; transform: rotate(16deg); }
-.haze__shaft--b { left: 66%; transform: rotate(-14deg); animation-delay: -6s; animation-duration: 21s; }
-.haze__shaft--c { left: 40%; width: 14vw; transform: rotate(3deg); opacity: 0.35; animation-delay: -11s; animation-duration: 26s; }
-@keyframes shaft { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.7; } }
 .haze__smoke {
   position: absolute;
   bottom: 22%;
   width: 7vw;
   height: 46%;
-  background: radial-gradient(ellipse 50% 50% at 50% 60%, rgba(200, 170, 150, 0.1), transparent 70%);
+  background: radial-gradient(ellipse 50% 50% at 50% 60%, rgba(150, 156, 166, 0.07), transparent 70%);
   filter: blur(10px);
   opacity: 0;
   animation: smoke 18s ease-in infinite;
@@ -194,10 +184,9 @@
   100% { opacity: 0; transform: translate3d(2vw, -35%, 0) scaleX(1.5); }
 }
 @media (max-width: 767px) {
-  .haze__shaft { width: 40vw; }
   .haze__smoke { width: 16vw; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .haze__shaft, .haze__smoke { animation: none; }
+  .haze__smoke { animation: none; }
   .haze__smoke { opacity: 0.4; }
 }

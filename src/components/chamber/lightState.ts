@@ -65,6 +65,18 @@ export function flareCircle(now: number): void {
   if (!still) circleFlareAt = now
 }
 
+/** The circle-flare kick on its own, 0..1: a fast rise then a ~1.5s decay. Rooms react to it. */
+export function getFlare(now: number): number {
+  const fd = now - circleFlareAt
+  if (fd < 0 || fd > 3) return 0
+  return fd < 0.12 ? fd / 0.12 : Math.exp(-(fd - 0.12) * 2.4)
+}
+
+/** Whether the scene is frozen for reduced motion. */
+export function isStill(): boolean {
+  return still
+}
+
 /** Eased circle energy, roughly 0..2. Safe to call from several canvases per frame. */
 export function getCircle(now: number): number {
   if (still) {

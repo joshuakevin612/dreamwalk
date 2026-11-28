@@ -43,7 +43,16 @@
 }
 /* green uplight from the circle on the lower robe and hands; amber on the right edge */
 .sorc__up,
-.sorc__rim { position: absolute; inset: 0; pointer-events: none; }
+.sorc__rim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* masked to the pose image (set inline); same box as the photos */
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
 .sorc__up {
   background: linear-gradient(to top, rgba(60, 255, 143, 0.5) 0%, rgba(11, 107, 58, 0.25) 30%, transparent 55%);
   mix-blend-mode: overlay;

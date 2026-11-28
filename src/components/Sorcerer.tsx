@@ -46,14 +46,18 @@ function Fire({ x, y }: { x: number; y: number }) {
 
 /** The photographed figure. All six images stay mounted so pose swaps never flicker. */
 function Figure({ active }: { active: Portrait }) {
+  // the world light is clipped to the visible pose's own alpha, so it lands on the robe
+  // and never tints the room around him as a box
+  const mask = `url(/sorcerer/full/web/${active}.webp)`
+  const lit = { WebkitMaskImage: mask, maskImage: mask }
   return (
     <div className="sorc__photo">
       {PORTRAITS.map((n) => (
         <img key={n} src={`/sorcerer/full/web/${n}.webp`} alt="" draggable={false} style={{ opacity: n === active ? 1 : 0 }} />
       ))}
       {/* light from the world: overlay/soft-light keep black black */}
-      <div className="sorc__up" />
-      <div className="sorc__rim" />
+      <div className="sorc__up" style={lit} />
+      <div className="sorc__rim" style={lit} />
     </div>
   )
 }

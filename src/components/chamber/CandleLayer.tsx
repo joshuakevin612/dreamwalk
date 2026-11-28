@@ -2,7 +2,8 @@ import { useCallback, useRef } from 'react'
 import { usePrefersReducedMotion } from '../../usePrefersReducedMotion'
 import { drawCandleBody, flicker, getFlameSprite, getHaloSprite, getSoftSprite, placeCandles, sway } from './candles'
 import { clamp } from './rng'
-import { getCircle, getLevel } from './lightState'
+import { getCircle, getFlare, getLevel } from './lightState'
+import { PROP_FLAMES, project3 } from './plate'
 import { useCanvasLoop, type FrameFn } from './useCanvasLoop'
 import type { Geo } from './geometry'
 
@@ -34,17 +35,40 @@ export default function CandleLayer({ layer }: { layer: 'back' | 'front' }) {
       const halo = getHaloSprite()
       const green = getSoftSprite('60,255,143')
       const cxm = geo.cx
+      // the altar, shelf and candelabrum candles are baked into the plate; their flames live here
+      const props = isFront
+        ? []
+        : PROP_FLAMES.map(([X, Y, Z, size], i) => {
+            const p = project3(geo, X, Y, Z)
+            return p ? { x: p.x, y: p.y, fh: p.k * 0.075 * size, seed: 101.3 + i * 5.77 } : null
+          }).filter((p): p is { x: number; y: number; fh: number; seed: number } => !!p)
       return (t) => {
         const tt = reduced ? 3.2 : t
         const lev = Math.min(getLevel(t), 1.7)
         const circ = Math.min(getCircle(t), 1.8)
+        const flare = reduced ? 0 : getFlare(t)
         ctx.clearRect(0, 0, w, h)
         ctx.globalCompositeOperation = 'lighter'
+        for (const pf of props) {
+          const i = reduced ? 1 : flicker(pf.seed, tt)
+          const sw = reduced ? 0 : sway(pf.seed, tt * 0.8) + flare * 1.4 * Math.sign(pf.x - cxm || 1)
+          const k = (pf.fh * (0.55 + 0.45 * Math.min(lev, 1.3)) * i * (1 - 0.45 * flare)) / 96
+          const hr = pf.fh * (1.6 + 0.5 * lev)
+          ctx.globalAlpha = clamp(0.2 * lev * i, 0, 0.5)
+          ctx.drawImage(halo, pf.x - hr, pf.y - pf.fh * 0.4 - hr, hr * 2, hr * 2)
+          ctx.save()
+          ctx.translate(pf.x, pf.y)
+          ctx.transform(1, 0, sw * 0.2, 1, 0, 0)
+          ctx.globalAlpha = clamp(0.5 + 0.5 * Math.pow(lev, 0.8), 0, 1)
+          ctx.drawImage(flame, -32 * k, -118 * k, 64 * k, 128 * k)
+          ctx.restore()
+        }
         for (const p of list) {
           const seed = p.spec.seed
           const i = reduced ? 1 : flicker(seed, tt)
-          const sw = reduced ? 0 : sway(seed, tt)
-          const hs = (0.5 + 0.5 * Math.min(lev, 1.4)) * i
+          // on a flare the gust bows every flame away from the circle and makes it gutter
+          const sw = reduced ? 0 : sway(seed, tt) + flare * 1.8 * Math.sign(p.x - cxm || 1)
+          const hs = (0.5 + 0.5 * Math.min(lev, 1.4)) * i * (1 - 0.4 * flare)
           const wide = 0.8 + 0.2 * Math.min(lev, 1.4)
           const k = (p.fh * hs) / 96
 

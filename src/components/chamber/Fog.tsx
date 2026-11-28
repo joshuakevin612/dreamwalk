@@ -27,16 +27,16 @@ function fogTexture(rgb: [number, number, number], maxAlpha: number, seed: numbe
 export default function Fog({ layer }: { layer: 'back' | 'front' }) {
   const tex = useMemo(
     () => ({
-      red: fogTexture([176, 40, 38], 0.95, 21),
-      ash: fogTexture([170, 150, 138], 0.5, 77),
+      mist: fogTexture([96, 102, 112], 0.8, 21),
+      ash: fogTexture([130, 138, 150], 0.45, 77),
     }),
     [],
   )
   if (layer === 'front') {
     return (
       <div className="fog fog--front" aria-hidden="true">
-        <div className="fog__belt fog__belt--a" style={{ backgroundImage: `url(${tex.red})` }} />
-        <div className="fog__belt fog__belt--c" style={{ backgroundImage: `url(${tex.red})` }} />
+        <div className="fog__belt fog__belt--a" style={{ backgroundImage: `url(${tex.mist})` }} />
+        <div className="fog__belt fog__belt--c" style={{ backgroundImage: `url(${tex.mist})` }} />
       </div>
     )
   }
@@ -46,9 +46,9 @@ export default function Fog({ layer }: { layer: 'back' | 'front' }) {
         <div className="fog__belt fog__belt--b" style={{ backgroundImage: `url(${tex.ash})` }} />
       </div>
       <div className="fog__band fog__band--low">
-        <div className="fog__belt fog__belt--a" style={{ backgroundImage: `url(${tex.red})` }} />
-        <div className="fog__belt fog__belt--c" style={{ backgroundImage: `url(${tex.red})` }} />
-        <div className="fog__belt fog__belt--b" style={{ backgroundImage: `url(${tex.red})` }} />
+        <div className="fog__belt fog__belt--a" style={{ backgroundImage: `url(${tex.mist})` }} />
+        <div className="fog__belt fog__belt--c" style={{ backgroundImage: `url(${tex.mist})` }} />
+        <div className="fog__belt fog__belt--b" style={{ backgroundImage: `url(${tex.mist})` }} />
       </div>
     </div>
   )

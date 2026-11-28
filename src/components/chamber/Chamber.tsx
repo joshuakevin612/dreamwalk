@@ -6,8 +6,8 @@ import CandleLayer from './CandleLayer'
 import Fog from './Fog'
 import GlowCanvas from './GlowCanvas'
 import Grain from './Grain'
+import MoonCanvas from './MoonCanvas'
 import { applyStageVars } from './geometry'
-import LightCanvas from './LightCanvas'
 import RoomCanvas from './RoomCanvas'
 import { flareCircle, setAwake, setCircleTarget } from './lightState'
 import './Chamber.css'
@@ -77,7 +77,7 @@ export default function Chamber({ awake, pose, circleEnergy = 0, flare = 0 }: Pr
   return (
     <div className={`chamber${awake ? ' chamber--awake' : ''}`}>
       <RoomCanvas />
-      <LightCanvas />
+      <MoonCanvas />
       <CandleLayer layer="back" />
       <Fog layer="back" />
       <Haze />

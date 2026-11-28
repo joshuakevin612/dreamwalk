@@ -1,14 +1,16 @@
 import { useCallback, useRef } from 'react'
 import { usePrefersReducedMotion } from '../../usePrefersReducedMotion'
 import { flicker, getHaloSprite, getSoftSprite, placeCandles } from './candles'
-import { doorway, floorEllipse, type Geo } from './geometry'
+import { floorEllipse, type Geo } from './geometry'
+import { getAwakeness, getFlare } from './lightState'
+import { lancet, MOON, moonCloud, project3 } from './plate'
 import { clamp } from './rng'
 import { getCircle, getLevel } from './lightState'
 import { useCanvasLoop, type FrameFn } from './useCanvasLoop'
 
 /**
- * Screen-blended bloom drawn over everything but the UI: huge soft halos on the flames and
- * the doorway, and the circle's green light (hot ring core, bloom, cloak and floor spill).
+ * Screen-blended bloom drawn over everything but the UI: huge soft halos on the flames, a cold
+ * bloom round the moon window, and the circle's green light (hot ring core, bloom, cloak and floor spill).
  * Half resolution; every sprite is cached, only alpha and position move.
  */
 export default function GlowCanvas() {
@@ -20,9 +22,14 @@ export default function GlowCanvas() {
       const list = placeCandles(geo)
       const halo = getHaloSprite()
       const green = getSoftSprite('60,255,143')
-      const ember = getSoftSprite('255,120,40')
       const { Sc: S, cx, circleCy: stageCy } = geo
-      const door = doorway(geo)
+      const moonGlow = getSoftSprite('150,168,198')
+      const win = lancet(MOON.x, MOON.width, MOON.sill, MOON.spring, MOON.apex)
+        .map(([u, v]) => project3(geo, u, v, MOON.z))
+        .filter((p): p is { x: number; y: number; k: number } => !!p)
+      const wx = win.reduce((a, p) => a + p.x, 0) / Math.max(1, win.length)
+      const wy = win.reduce((a, p) => a + p.y, 0) / Math.max(1, win.length)
+      const wk = win.length ? win[0].k : 0
       const pool = floorEllipse(geo, geo.ringR * 1.9)
       // ring bloom sprite: normalised radius 1 = Z/2; the ring sits at 0.76 of it
       const Z = S * 1.3
@@ -60,9 +67,11 @@ export default function GlowCanvas() {
           blob(halo, p.fx, p.fy - p.fh * 0.4, r, r)
         }
 
-        // the doorway bleeds light into the haze
-        ctx.globalAlpha = 0.07 * Math.min(lev, 1.2)
-        blob(ember, door.x, door.y, door.r * 1.7, door.r * 1.9)
+        // the moon window bleeds cold light into the haze around it
+        const flare = reduced ? 0 : getFlare(t)
+        const mk = (reduced ? 0.85 : moonCloud(tt)) * (0.55 + 0.45 * getAwakeness(t)) * (1 - 0.4 * flare)
+        ctx.globalAlpha = clamp(0.2 * mk, 0, 0.3)
+        blob(moonGlow, wx, wy, wk * MOON.width * 1.6, wk * (MOON.apex - MOON.sill) * 1.1)
 
         // all circle light fades out below E 0.3, so a dormant circle leaves no ghost halo
         const fade = Math.min(1, E / 0.3)

@@ -4,3 +4,6 @@ dist
 .env.local
 .vercel
 masks_preview.jpg
+
+# Blender chamber intermediates (regenerate with scripts/chamber_render.py)
+scripts/chamber_assets/render/
