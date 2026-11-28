@@ -152,7 +152,23 @@
 .vision__panel ol { margin: 0 0 18px; padding-left: 26px; font-size: 13.5px; line-height: 1.6; color: var(--bone); }
 .vision__panel li { margin-bottom: 8px; padding-left: 4px; }
 .vision__panel li::marker { color: var(--amber); font-family: var(--serif); }
-.vision__note { font-size: 11px; line-height: 1.6; color: var(--ash); }
+.vision__panel li .vision__step { display: block; }
+.vision__detail { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.6; color: #b9ad9c; }
+.vision__panel h3 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 22px;
+  color: var(--bone);
+}
+.vision__risks { margin: 0 0 16px; padding-left: 22px; font-size: 12.5px; line-height: 1.6; color: #b9ad9c; list-style: '—  '; }
+.vision__risks li::marker { color: var(--crimson-lit, #8b1a1a); }
+.vision__effort { margin: 0 0 18px; font-family: var(--mono, 'JetBrains Mono', monospace); font-size: 12px; color: var(--green); }
+.vision__effort span { margin-right: 8px; font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--ash); }
+.vision__wait { margin-bottom: 24px; }
+.vision__actions { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.hud__notice { margin: 6px 0 0; font-size: 11px; line-height: 1.5; color: var(--ash); }
+.hud__notice:empty { display: none; }
 .vision__panel button {
   min-height: 44px;
   padding: 0 20px;
@@ -198,6 +214,7 @@
   .hud__short { display: inline; }
   .hud__back { padding: 0 12px; }
   .hud__plate { max-width: none; }
+  .vision__panel { padding: 26px 20px 20px; overflow-x: hidden; overflow-wrap: anywhere; }
 }
 
 @media (prefers-reduced-motion: reduce) {

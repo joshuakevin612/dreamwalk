@@ -15,7 +15,7 @@ Known issue: `angleToWedge.test.ts` "Property 3 — rotational adjacency" fails 
 - `npm run dev`: Vite dev server on port 5173 (it moves to 5174+ if taken; read the actual port from the server log). Also in `.claude/launch.json` as `dreamwalk` for the preview pane.
 - `npm run build`: `tsc --noEmit` then `vite build`. Use it as the type check.
 - `npm test`: Vitest single run. For one file: `npx vitest run src/wheel/angleToWedge.test.ts`. For one test: add `-t "<name>"`.
-- Kiro CLI is not on PATH. Call it as `& "$env:LOCALAPPDATA\Kiro-Cli\kiro-cli.exe" ...` (v3.5.0; `chat`, `agent`, `powers`, `mcp`, `crew`). The user must run `kiro-cli login` themselves.
+- Kiro CLI (v3.7.0) is on PATH as `kiro-cli` (also at `$env:LOCALAPPDATA\Kiro-Cli\kiro-cli.exe`; `chat`, `agent`, `powers`, `mcp`, `crew`). The user has authorized Claude to run it directly. If it reports not logged in, the user must run `kiro-cli login` themselves.
 
 ## Architecture
 

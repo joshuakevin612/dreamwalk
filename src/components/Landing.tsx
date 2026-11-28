@@ -1,11 +1,22 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import './Landing.css'
 
 const GITHUB_REPO = /^(https?:\/\/)?(www\.)?github\.com\/[\w.-]+\/[\w.-]+?(\.git)?\/?$/i
 
-export default function Landing({ onSubmit, leaving = false }: { onSubmit: (repoUrl: string) => void; leaving?: boolean }) {
+interface Props {
+  onSubmit: (repoUrl: string) => void
+  leaving?: boolean
+  /** An error from the backend (e.g. repo not found), shown like a validation error. */
+  error?: string | null
+}
+
+export default function Landing({ onSubmit, leaving = false, error: serverError = null }: Props) {
   const [value, setValue] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(serverError)
+
+  useEffect(() => {
+    if (serverError) setError(serverError)
+  }, [serverError])
 
   const submit = (e: FormEvent) => {
     e.preventDefault()

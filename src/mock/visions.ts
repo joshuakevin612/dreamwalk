@@ -1,3 +1,5 @@
+import type { Fate, RepoAnalysis, Vision as ApiVision } from '../shared/types'
+
 export interface Vision {
   name: string
   teaser: string
@@ -42,4 +44,33 @@ export const MOCK_STATS = {
   daysDead: 612,
   stars: 1284,
   lastCommit: 'fix typo',
+}
+
+
+/** Fallback teasers, in wheel order. */
+export const MOCK_TEASERS: string[] = VISIONS.map((v) => v.teaser)
+
+/** Adapts a mock entry to the API's Vision shape, used when the backend cannot answer. */
+export function mockVision(index: number): ApiVision {
+  const v = VISIONS[index]
+  return {
+    fate: v.name as Fate,
+    opening: v.teaser,
+    steps: v.steps.map((title) => ({ title, detail: '' })),
+    risks: [],
+    effort: '',
+  }
+}
+
+/** A stand-in analysis so the export still works offline. */
+export function mockAnalysis(fullName: string): RepoAnalysis {
+  const [owner = 'unknown', name = fullName] = fullName.split('/')
+  return {
+    owner, name, fullName, url: `https://github.com/${fullName}`,
+    description: null, language: null, topics: [], license: null,
+    stars: MOCK_STATS.stars, forks: 0, openIssues: 0, archived: false,
+    createdAt: '', pushedAt: '',
+    lastCommit: { message: MOCK_STATS.lastCommit, date: '', author: null },
+    daysDead: MOCK_STATS.daysDead, manifests: [], readmeExcerpt: null,
+  }
 }
